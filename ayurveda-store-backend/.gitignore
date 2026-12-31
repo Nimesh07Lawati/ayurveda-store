@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+coverage/
+
+# Keep the upload directory structure, ignore the uploaded files themselves.
+uploads/**/*
+!uploads/**/
+!uploads/**/.gitkeep
