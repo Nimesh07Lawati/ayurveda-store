@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · AyurVeda CMS</title>
+  <link rel="stylesheet" href="/admin/assets/css/admin.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#127807;</text></svg>">
+</head>
+<body>
+  <div class="login-shell">
+    <form class="login-card" method="post" action="/admin/login">
+      <%- csrfField %>
+      <input type="hidden" name="next" value="<%= next %>">
+
+      <div class="login-brand">
+        <span class="mark">&#127807;</span>
+        <h1>AyurVeda CMS</h1>
+        <p>Sign in to manage your store</p>
+      </div>
+
+      <% if (error) { %>
+        <div class="alert alert-error" style="margin: 0 0 1rem;" role="alert">
+          <span><%= error %></span>
+        </div>
+      <% } %>
+
+      <div class="field">
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email" value="<%= email %>"
+               autocomplete="username" required autofocus>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password"
+               autocomplete="current-password" required>
+      </div>
+
+      <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+
+      <% if (showDemoHint) { %>
+        <div class="login-hint">
+          <strong>Development credentials</strong><br>
+          <code><%= demoEmail %></code> / <code><%= demoPassword %></code>
+        </div>
+      <% } %>
+    </form>
+  </div>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof title !== 'undefined' ? title : 'CMS' %> · AyurVeda CMS</title>
+  <link rel="stylesheet" href="/admin/assets/css/admin.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#127807;</text></svg>">
+</head>
+<body>
+<div class="shell">
+  <%- include('sidebar') %>
+  <main class="content">
+    <header class="topbar">
+      <div>
+        <h1><%= typeof title !== 'undefined' ? title : 'CMS' %></h1>
+        <% if (typeof subtitle !== 'undefined' && subtitle) { %><p class="muted"><%= subtitle %></p><% } %>
+      </div>
+      <div class="topbar-actions">
+        <% if (typeof pageActions !== 'undefined') { %><%- pageActions %><% } %>
+        <a class="btn btn-ghost" href="<%= storefrontUrl %>" target="_blank" rel="noopener">View store &#8599;</a>
+      </div>
+    </header>
+    <%- include('flash') %>
+    <div class="page-body">

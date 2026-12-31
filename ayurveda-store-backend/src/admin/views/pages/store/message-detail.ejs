@@ -1,0 +1,43 @@
+<%- include('../../partials/header') %>
+
+<div class="detail-grid">
+  <div class="card">
+    <div class="card-header">
+      <h2><%= message.subject %></h2>
+      <span class="muted"><%= formatDate(message.created_at) %></span>
+    </div>
+    <div class="card-body">
+      <p style="white-space:pre-wrap"><%= message.message %></p>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-primary" href="mailto:<%= message.email %>?subject=Re: <%= encodeURIComponent(message.subject) %>">
+        Reply by email
+      </a>
+      <form class="inline-form" method="post" action="/admin/messages/<%= message.id %>/archive">
+        <%- csrfField %>
+        <button class="btn btn-secondary" type="submit"><%= message.is_archived ? 'Restore to inbox' : 'Archive' %></button>
+      </form>
+      <span class="spacer"></span>
+      <form class="inline-form" method="post" action="/admin/messages/<%= message.id %>/delete"
+            data-confirm="Delete this message permanently?">
+        <%- csrfField %>
+        <button class="btn btn-ghost" type="submit">Delete</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>Sender</h2></div>
+    <div class="card-body">
+      <dl class="dl">
+        <dt>Name</dt><dd><%= message.first_name %> <%= message.last_name %></dd>
+        <dt>Email</dt><dd><a href="mailto:<%= message.email %>"><%= message.email %></a></dd>
+        <% if (message.phone) { %><dt>Phone</dt><dd><a href="tel:<%= message.phone %>"><%= message.phone %></a></dd><% } %>
+        <dt>Received</dt><dd><%= formatDate(message.created_at) %></dd>
+        <% if (message.ip_address) { %><dt>IP</dt><dd><code class="inline"><%= message.ip_address %></code></dd><% } %>
+      </dl>
+    </div>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

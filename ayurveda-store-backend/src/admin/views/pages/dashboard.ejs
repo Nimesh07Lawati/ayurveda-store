@@ -1,0 +1,219 @@
+<%- include('../partials/header') %>
+
+<!-- ── Revenue and order headline numbers ────────────────────────────────── -->
+<div class="grid grid-4" style="margin-bottom:1.1rem">
+  <div class="stat">
+    <div class="stat-label">Revenue today</div>
+    <div class="stat-value"><%= formatMoney(revenue.today) %></div>
+    <div class="stat-meta"><%= orderStats.today %> order<%= orderStats.today === 1 ? '' : 's' %> placed</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">This month</div>
+    <div class="stat-value"><%= formatMoney(revenue.this_month) %></div>
+    <% if (monthChange === null) { %>
+      <div class="stat-meta">No data for last month</div>
+    <% } else { %>
+      <div class="stat-meta <%= monthChange >= 0 ? 'up' : 'down' %>">
+        <%= monthChange >= 0 ? '▲' : '▼' %> <%= Math.abs(monthChange) %>% vs last month
+      </div>
+    <% } %>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Average order</div>
+    <div class="stat-value"><%= formatMoney(orderStats.average_value) %></div>
+    <div class="stat-meta"><%= orderStats.total %> orders all time</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Customers</div>
+    <div class="stat-value"><%= catalogue.customers %></div>
+    <div class="stat-meta"><%= catalogue.subscribers %> newsletter subscribers</div>
+  </div>
+</div>
+
+<!-- ── Things that need attention ────────────────────────────────────────── -->
+<% const attention = [
+     { label: 'Orders awaiting confirmation', count: counts.pendingOrders, href: '/admin/orders?status=pending' },
+     { label: 'Reviews awaiting moderation',  count: counts.pendingReviews, href: '/admin/reviews?status=pending' },
+     { label: 'Unread customer messages',     count: counts.unreadMessages, href: '/admin/messages' },
+     { label: 'Products low on stock',        count: lowStock.length,       href: '/admin/products?lowStock=true' },
+   ].filter(item => item.count > 0); %>
+
+<% if (attention.length) { %>
+  <div class="card">
+    <div class="card-header"><h2>Needs your attention</h2></div>
+    <div class="card-body tight">
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <% for (const item of attention) { %>
+              <tr>
+                <td><span class="badge badge-warning"><%= item.count %></span></td>
+                <td class="cell-strong"><%= item.label %></td>
+                <td class="text-right"><a class="btn btn-secondary btn-sm" href="<%= item.href %>">Review</a></td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+<% } %>
+
+<!-- ── 14-day revenue trend ──────────────────────────────────────────────── -->
+<div class="card">
+  <div class="card-header">
+    <h2>Last 14 days</h2>
+    <span class="muted">Revenue excludes cancelled and refunded orders</span>
+  </div>
+  <div class="card-body">
+    <%
+      /* Inline bar chart: a few divs sized by percentage of the peak day.
+         Avoids shipping a charting library for one sparkline. */
+    %>
+    <div style="display:flex;align-items:flex-end;gap:4px;height:120px">
+      <% for (const day of salesTrend) {
+           const pct = Math.round((Number(day.revenue) / peakRevenue) * 100); %>
+        <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%"
+             title="<%= formatDate(day.day, false) %> — <%= formatMoney(day.revenue) %> (<%= day.orders %> orders)">
+          <div style="background:var(--amber-<%= pct > 0 ? '600' : '200' %>);height:<%= Math.max(pct, 2) %>%;border-radius:3px 3px 0 0"></div>
+        </div>
+      <% } %>
+    </div>
+    <div class="row between" style="margin-top:0.5rem">
+      <span class="muted"><%= formatDate(salesTrend[0] && salesTrend[0].day, false) %></span>
+      <span class="muted">Peak: <%= formatMoney(peakRevenue) %></span>
+      <span class="muted">Today</span>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <!-- ── Recent orders ───────────────────────────────────────────────────── -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Recent orders</h2>
+      <a class="btn btn-ghost btn-sm" href="/admin/orders">View all</a>
+    </div>
+    <div class="card-body tight">
+      <% if (!recentOrders.length) { %>
+        <div class="empty"><span class="empty-icon">&#128230;</span><h3>No orders yet</h3>
+          <p class="muted">Orders placed on the storefront will appear here.</p></div>
+      <% } else { %>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th class="numeric">Total</th></tr></thead>
+            <tbody>
+              <% for (const order of recentOrders) { %>
+                <tr>
+                  <td>
+                    <a class="cell-strong" href="/admin/orders/<%= order.id %>"><%= order.order_number %></a>
+                    <div class="cell-sub"><%= timeAgo(order.placed_at) %></div>
+                  </td>
+                  <td>
+                    <%= order.customer_name %>
+                    <div class="cell-sub"><%= order.item_count %> item<%= order.item_count === 1 ? '' : 's' %></div>
+                  </td>
+                  <td><span class="badge <%= statusBadge(order.status) %>"><%= order.status %></span></td>
+                  <td class="numeric cell-strong"><%= formatMoney(order.total_amount) %></td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- ── Best sellers ────────────────────────────────────────────────────── -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Best sellers</h2>
+      <a class="btn btn-ghost btn-sm" href="/admin/products">All products</a>
+    </div>
+    <div class="card-body tight">
+      <% if (!topProducts.length) { %>
+        <div class="empty"><span class="empty-icon">&#128202;</span><h3>No sales recorded</h3>
+          <p class="muted">Once products sell, your top performers appear here.</p></div>
+      <% } else { %>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Product</th><th class="numeric">Sold</th><th class="numeric">Revenue</th></tr></thead>
+            <tbody>
+              <% for (const product of topProducts) { %>
+                <tr>
+                  <td>
+                    <span class="cell-strong"><%= product.name %></span>
+                    <div class="cell-sub"><%= product.stock_quantity %> in stock</div>
+                  </td>
+                  <td class="numeric"><%= product.units_sold %></td>
+                  <td class="numeric cell-strong"><%= formatMoney(product.revenue) %></td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- ── Low stock ───────────────────────────────────────────────────────── -->
+  <div class="card">
+    <div class="card-header"><h2>Running low</h2></div>
+    <div class="card-body tight">
+      <% if (!lowStock.length) { %>
+        <div class="empty"><span class="empty-icon">&#10004;&#65039;</span><h3>Stock levels healthy</h3>
+          <p class="muted">Nothing is at or below its restock threshold.</p></div>
+      <% } else { %>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Product</th><th>Category</th><th class="numeric">Left</th></tr></thead>
+            <tbody>
+              <% for (const product of lowStock) { %>
+                <tr>
+                  <td><span class="cell-strong"><%= product.name %></span>
+                      <div class="cell-sub"><code class="inline"><%= product.sku %></code></div></td>
+                  <td class="cell-sub"><%= product.category_name || '—' %></td>
+                  <td class="numeric">
+                    <span class="badge <%= product.stock_quantity === 0 ? 'badge-danger' : 'badge-warning' %>">
+                      <%= product.stock_quantity %>
+                    </span>
+                  </td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- ── Catalogue summary + activity ────────────────────────────────────── -->
+  <div class="card">
+    <div class="card-header"><h2>Catalogue</h2></div>
+    <div class="card-body">
+      <dl class="dl">
+        <dt>Active products</dt><dd><%= catalogue.active_products %></dd>
+        <dt>Inactive / hidden</dt><dd><%= catalogue.inactive_products %></dd>
+        <dt>Categories</dt><dd><%= catalogue.categories %></dd>
+        <div class="dl-divider"></div>
+        <dt>Published posts</dt><dd><%= catalogue.published_posts %></dd>
+        <dt>Draft posts</dt><dd><%= catalogue.draft_posts %></dd>
+      </dl>
+
+      <% if (recentActivity.length) { %>
+        <hr class="divider">
+        <h3 style="margin-bottom:0.5rem">Recent changes</h3>
+        <ul class="timeline">
+          <% for (const entry of recentActivity) { %>
+            <li>
+              <strong><%= entry.action %> <%= entry.entity_type %></strong>
+              <small><%= entry.entity_label || '' %> · <%= entry.user_email %> · <%= timeAgo(entry.created_at) %></small>
+            </li>
+          <% } %>
+        </ul>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

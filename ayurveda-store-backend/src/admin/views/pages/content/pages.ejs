@@ -1,0 +1,53 @@
+<%- include('../../partials/header') %>
+
+<div class="card">
+  <div class="card-body tight">
+    <% if (!pages.length) { %>
+      <div class="empty"><span class="empty-icon">&#128196;</span><h3>No pages yet</h3></div>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Title</th><th>URL</th><th>Status</th><th>Updated</th><th></th></tr></thead>
+          <tbody>
+            <% for (const page of pages) { %>
+              <tr>
+                <td>
+                  <a class="cell-strong" href="/admin/pages/<%= page.id %>/edit"><%= page.title %></a>
+                  <% if (page.is_system) { %> <span class="badge badge-info">System</span><% } %>
+                  <% if (page.excerpt) { %><div class="cell-sub truncate"><%= page.excerpt %></div><% } %>
+                </td>
+                <td><code class="inline">/<%= page.slug %></code></td>
+                <td><span class="badge <%= statusBadge(page.status) %>"><%= page.status %></span></td>
+                <td class="cell-sub"><%= timeAgo(page.updated_at) %></td>
+                <td class="text-right nowrap">
+                  <div class="btn-row" style="justify-content:flex-end">
+                    <a class="btn btn-secondary btn-sm" href="/admin/pages/<%= page.id %>/edit">Edit</a>
+                    <% if (!page.is_system) { %>
+                      <form class="inline-form" method="post" action="/admin/pages/<%= page.id %>/delete"
+                            data-confirm="Delete &quot;<%= page.title %>&quot;?">
+                        <%- csrfField %>
+                        <button class="btn btn-ghost btn-sm" type="submit">Delete</button>
+                      </form>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <p class="muted">
+      <strong>System pages</strong> are linked from your storefront footer (Privacy, Shipping,
+      Returns, FAQ, About). Their URL is fixed and they cannot be deleted — set one to
+      <em>Draft</em> to hide it instead of removing the link.
+    </p>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

@@ -1,0 +1,52 @@
+<%- include('../../partials/header') %>
+
+<div class="row" style="margin-bottom:1rem">
+  <a class="btn <%= showArchived ? 'btn-ghost' : 'btn-secondary' %>" href="/admin/messages">Inbox</a>
+  <a class="btn <%= showArchived ? 'btn-secondary' : 'btn-ghost' %>" href="/admin/messages?archived=true">Archived</a>
+</div>
+
+<div class="card">
+  <div class="card-body tight">
+    <% if (!messages.length) { %>
+      <div class="empty"><span class="empty-icon">&#128233;</span>
+        <h3><%= showArchived ? 'Nothing archived' : 'Inbox is empty' %></h3>
+        <p class="muted">Messages from the storefront contact form arrive here.</p></div>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>From</th><th>Subject</th><th>Received</th><th></th></tr></thead>
+          <tbody>
+            <% for (const message of messages) { %>
+              <tr style="<%= message.is_read ? '' : 'background:var(--amber-50)' %>">
+                <td>
+                  <a class="cell-strong" href="/admin/messages/<%= message.id %>">
+                    <%= message.first_name %> <%= message.last_name %>
+                  </a>
+                  <% if (!message.is_read) { %> <span class="badge badge-warning">New</span><% } %>
+                  <div class="cell-sub"><%= message.email %></div>
+                </td>
+                <td>
+                  <%= message.subject %>
+                  <div class="cell-sub truncate"><%= message.message %></div>
+                </td>
+                <td class="cell-sub nowrap"><%= timeAgo(message.created_at) %></td>
+                <td class="text-right nowrap">
+                  <div class="btn-row" style="justify-content:flex-end">
+                    <a class="btn btn-secondary btn-sm" href="/admin/messages/<%= message.id %>">Open</a>
+                    <form class="inline-form" method="post" action="/admin/messages/<%= message.id %>/archive">
+                      <%- csrfField %>
+                      <button class="btn btn-ghost btn-sm" type="submit"><%= message.is_archived ? 'Restore' : 'Archive' %></button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+      <%- include('../../partials/pagination', { basePath: showArchived ? '/admin/messages' : '/admin/messages' }) %>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

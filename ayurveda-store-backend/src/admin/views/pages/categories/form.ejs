@@ -1,0 +1,83 @@
+<%- include('../../partials/header') %>
+
+<% if (Object.keys(errors).length) { %>
+  <div class="inline-errors">
+    <strong>Please fix these fields:</strong>
+    <ul><% for (const [field, message] of Object.entries(errors)) { %><li><%= field %>: <%= message %></li><% } %></ul>
+  </div>
+<% } %>
+
+<form method="post" action="<%= category ? `/admin/categories/${category.id}` : '/admin/categories' %>" data-dirty-check>
+  <%- csrfField %>
+  <div class="card">
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="field">
+          <label for="name">Name <span class="required">*</span></label>
+          <input type="text" id="name" name="name" value="<%= values.name || '' %>"
+                 class="<%= errors.name ? 'has-error' : '' %>" data-slug-source required>
+          <% if (errors.name) { %><p class="error"><%= errors.name %></p><% } %>
+        </div>
+        <div class="field">
+          <label for="slug">URL slug</label>
+          <input type="text" id="slug" name="slug" value="<%= values.slug || '' %>" data-slug-target placeholder="auto-generated">
+          <% if (errors.slug) { %><p class="error"><%= errors.slug %></p><% } %>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="3"><%= values.description || '' %></textarea>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="parentId">Parent category</label>
+          <select id="parentId" name="parentId">
+            <option value="">None (top level)</option>
+            <% for (const parent of parents) { %>
+              <option value="<%= parent.id %>" <%= values.parentId === parent.id ? 'selected' : '' %>><%= parent.name %></option>
+            <% } %>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sortOrder">Sort order</label>
+          <input type="number" id="sortOrder" name="sortOrder" value="<%= values.sortOrder ?? 0 %>" min="0">
+        </div>
+        <div class="field">
+          <label for="icon">Icon name</label>
+          <input type="text" id="icon" name="icon" value="<%= values.icon || '' %>" placeholder="Leaf">
+          <p class="hint">A lucide-react icon name.</p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="imageUrl">Image URL</label>
+        <input type="text" id="imageUrl" name="imageUrl" value="<%= values.imageUrl || '' %>">
+      </div>
+
+      <div class="checkbox">
+        <input type="checkbox" id="isActive" name="isActive" <%= values.isActive ? 'checked' : '' %>>
+        <label for="isActive">Active — visible on the storefront</label>
+      </div>
+
+      <hr class="divider">
+      <div class="form-grid">
+        <div class="field">
+          <label for="metaTitle">Meta title</label>
+          <input type="text" id="metaTitle" name="metaTitle" value="<%= values.metaTitle || '' %>">
+        </div>
+        <div class="field">
+          <label for="metaDescription">Meta description</label>
+          <input type="text" id="metaDescription" name="metaDescription" value="<%= values.metaDescription || '' %>">
+        </div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit"><%= category ? 'Save category' : 'Create category' %></button>
+      <a class="btn btn-secondary" href="/admin/categories">Cancel</a>
+    </div>
+  </div>
+</form>
+
+<%- include('../../partials/footer') %>

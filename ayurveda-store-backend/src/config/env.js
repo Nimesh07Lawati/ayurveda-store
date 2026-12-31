@@ -47,8 +47,8 @@ const env = {
   isTest: NODE_ENV === 'test',
 
   rootDir: ROOT_DIR,
-  port: int(process.env.PORT, 5000),
-  apiUrl: process.env.API_URL || `http://localhost:${int(process.env.PORT, 5000)}`,
+  port: int(process.env.PORT, 4000),
+  apiUrl: process.env.API_URL || `http://localhost:${int(process.env.PORT, 4000)}`,
 
   db: {
     connectionString: process.env.DATABASE_URL || null,

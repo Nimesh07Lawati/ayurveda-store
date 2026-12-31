@@ -1,0 +1,93 @@
+<%- include('../../partials/header') %>
+
+<div class="card">
+  <div class="card-header"><h2>Existing questions</h2></div>
+  <div class="card-body tight">
+    <% if (!faqs.length) { %>
+      <div class="empty"><span class="empty-icon">&#10067;</span><h3>No FAQs yet</h3>
+        <p class="muted">Add your first question below.</p></div>
+    <% } else { %>
+      <% for (const faq of faqs) { %>
+        <div class="block-row">
+          <div class="block-meta">
+            <strong><%= faq.category %></strong>
+            <p class="hint">Position <%= faq.sort_order %></p>
+            <p class="hint">
+              <span class="badge <%= faq.is_active ? 'badge-success' : 'badge-neutral' %>">
+                <%= faq.is_active ? 'Visible' : 'Hidden' %>
+              </span>
+            </p>
+          </div>
+          <div>
+            <form method="post" action="/admin/faqs/<%= faq.id %>">
+              <%- csrfField %>
+              <div class="field">
+                <label>Question</label>
+                <input type="text" name="question" value="<%= faq.question %>" required>
+              </div>
+              <div class="field">
+                <label>Answer</label>
+                <textarea name="answer" rows="3" required><%= faq.answer %></textarea>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Category</label>
+                  <input type="text" name="category" value="<%= faq.category %>" list="faq-categories">
+                </div>
+                <div class="field">
+                  <label>Order</label>
+                  <input type="number" name="sortOrder" value="<%= faq.sort_order %>">
+                </div>
+              </div>
+              <div class="checkbox">
+                <input type="checkbox" id="active-<%= faq.id %>" name="isActive" <%= faq.is_active ? 'checked' : '' %>>
+                <label for="active-<%= faq.id %>">Visible on the storefront</label>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-secondary btn-sm" type="submit">Save</button>
+              </div>
+            </form>
+            <form method="post" action="/admin/faqs/<%= faq.id %>/delete" data-confirm="Delete this FAQ?" style="margin-top:0.4rem">
+              <%- csrfField %>
+              <button class="btn btn-ghost btn-sm" type="submit">Delete</button>
+            </form>
+          </div>
+        </div>
+      <% } %>
+    <% } %>
+  </div>
+</div>
+
+<datalist id="faq-categories">
+  <% for (const category of categories) { %><option value="<%= category %>"></option><% } %>
+</datalist>
+
+<div class="card">
+  <div class="card-header"><h2>Add a question</h2></div>
+  <div class="card-body">
+    <form method="post" action="/admin/faqs">
+      <%- csrfField %>
+      <div class="field">
+        <label for="new-question">Question</label>
+        <input type="text" id="new-question" name="question" required>
+      </div>
+      <div class="field">
+        <label for="new-answer">Answer</label>
+        <textarea id="new-answer" name="answer" rows="3" required></textarea>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="new-category">Category</label>
+          <input type="text" id="new-category" name="category" value="General" list="faq-categories">
+        </div>
+        <div class="field">
+          <label for="new-sort">Order</label>
+          <input type="number" id="new-sort" name="sortOrder" value="0">
+        </div>
+      </div>
+      <button class="btn btn-primary" type="submit">Add FAQ</button>
+    </form>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

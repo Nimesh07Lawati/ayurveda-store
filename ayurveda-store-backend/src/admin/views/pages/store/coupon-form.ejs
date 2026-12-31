@@ -1,0 +1,80 @@
+<%- include('../../partials/header') %>
+
+<form method="post" action="<%= coupon ? `/admin/coupons/${coupon.id}` : '/admin/coupons' %>" data-dirty-check>
+  <%- csrfField %>
+  <div class="card">
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="field">
+          <label for="code">Code <span class="required">*</span></label>
+          <input type="text" id="code" name="code" value="<%= values.code || '' %>"
+                 style="text-transform:uppercase" placeholder="WELCOME10" required>
+          <p class="hint">3-40 characters: letters, numbers, hyphen or underscore.</p>
+        </div>
+        <div class="field">
+          <label for="discountType">Discount type</label>
+          <select id="discountType" name="discountType">
+            <option value="percentage" <%= values.discountType === 'percentage' ? 'selected' : '' %>>Percentage (%)</option>
+            <option value="fixed"      <%= values.discountType === 'fixed' ? 'selected' : '' %>>Fixed amount</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="discountValue">Value <span class="required">*</span></label>
+          <input type="number" id="discountValue" name="discountValue" value="<%= values.discountValue || '' %>"
+                 step="0.01" min="0.01" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="description">Description</label>
+        <input type="text" id="description" name="description" value="<%= values.description || '' %>"
+               placeholder="10% off your first order">
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="minOrderAmount">Minimum order (<%= currency %>)</label>
+          <input type="number" id="minOrderAmount" name="minOrderAmount" value="<%= values.minOrderAmount ?? 0 %>" step="0.01" min="0">
+        </div>
+        <div class="field">
+          <label for="maxDiscountAmount">Maximum discount</label>
+          <input type="number" id="maxDiscountAmount" name="maxDiscountAmount" value="<%= values.maxDiscountAmount || '' %>" step="0.01" min="0">
+          <p class="hint">Caps a percentage discount. Leave blank for no cap.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="usageLimit">Total uses allowed</label>
+          <input type="number" id="usageLimit" name="usageLimit" value="<%= values.usageLimit || '' %>" min="1">
+          <p class="hint">Blank means unlimited.</p>
+        </div>
+        <div class="field">
+          <label for="usageLimitPerUser">Uses per customer</label>
+          <input type="number" id="usageLimitPerUser" name="usageLimitPerUser" value="<%= values.usageLimitPerUser ?? 1 %>" min="0">
+          <p class="hint">0 means unlimited per customer.</p>
+        </div>
+        <div class="field">
+          <label for="expiresAt">Expires</label>
+          <input type="datetime-local" id="expiresAt" name="expiresAt" value="<%= values.expiresAt || '' %>">
+        </div>
+      </div>
+
+      <div class="checkbox">
+        <input type="checkbox" id="isActive" name="isActive" <%= values.isActive ? 'checked' : '' %>>
+        <label for="isActive">Active — customers can redeem this code</label>
+      </div>
+
+      <% if (coupon) { %>
+        <hr class="divider">
+        <p class="muted">Redeemed <strong><%= coupon.times_used %></strong> time(s) so far.</p>
+      <% } %>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit"><%= coupon ? 'Save coupon' : 'Create coupon' %></button>
+      <a class="btn btn-secondary" href="/admin/coupons">Cancel</a>
+    </div>
+  </div>
+</form>
+
+<%- include('../../partials/footer') %>

@@ -1,0 +1,61 @@
+<%- include('../../partials/header') %>
+
+<form class="filters" method="get" action="/admin/audit">
+  <div class="field">
+    <label for="entityType">Entity</label>
+    <select id="entityType" name="entityType" data-autosubmit>
+      <option value="">All</option>
+      <% for (const row of entityTypes) { %>
+        <option value="<%= row.entity_type %>" <%= query.entityType === row.entity_type ? 'selected' : '' %>>
+          <%= row.entity_type %>
+        </option>
+      <% } %>
+    </select>
+  </div>
+  <div class="field">
+    <label for="action">Action</label>
+    <input type="text" id="action" name="action" value="<%= query.action || '' %>" placeholder="create, update, delete">
+  </div>
+  <button class="btn btn-secondary" type="submit">Apply</button>
+  <a class="btn btn-ghost" href="/admin/audit">Reset</a>
+</form>
+
+<div class="card">
+  <div class="card-body tight">
+    <% if (!entries.length) { %>
+      <div class="empty"><span class="empty-icon">&#128203;</span><h3>No activity recorded</h3></div>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Changes</th></tr></thead>
+          <tbody>
+            <% for (const entry of entries) { %>
+              <tr>
+                <td class="cell-sub nowrap" title="<%= formatDate(entry.created_at) %>"><%= timeAgo(entry.created_at) %></td>
+                <td class="cell-sub"><%= entry.user_email || 'system' %></td>
+                <td><span class="badge badge-neutral"><%= entry.action %></span></td>
+                <td>
+                  <span class="cell-strong"><%= entry.entity_type %></span>
+                  <% if (entry.entity_label) { %><div class="cell-sub truncate"><%= entry.entity_label %></div><% } %>
+                </td>
+                <td>
+                  <% if (entry.changes) { %>
+                    <details>
+                      <summary class="cell-sub" style="cursor:pointer"><%= Object.keys(entry.changes).length %> field(s)</summary>
+                      <pre style="font-size:0.72rem;margin:0.4rem 0 0;white-space:pre-wrap;max-width:340px"><%= JSON.stringify(entry.changes, null, 2) %></pre>
+                    </details>
+                  <% } else { %>
+                    <span class="cell-sub">—</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+      <%- include('../../partials/pagination', { basePath: '/admin/audit' }) %>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

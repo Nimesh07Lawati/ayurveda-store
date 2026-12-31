@@ -1,0 +1,92 @@
+<%- include('../../partials/header') %>
+
+<div class="grid grid-4" style="margin-bottom:1.1rem">
+  <% const tiles = [
+       { label: 'Pending',    value: summary.pending,    status: 'pending' },
+       { label: 'Processing', value: summary.processing, status: 'processing' },
+       { label: 'Shipped',    value: summary.shipped,    status: 'shipped' },
+       { label: 'Delivered',  value: summary.delivered,  status: 'delivered' },
+     ]; %>
+  <% for (const tile of tiles) { %>
+    <a class="stat" href="/admin/orders?status=<%= tile.status %>" style="text-decoration:none">
+      <div class="stat-label"><%= tile.label %></div>
+      <div class="stat-value"><%= tile.value %></div>
+    </a>
+  <% } %>
+</div>
+
+<form class="filters" method="get" action="/admin/orders">
+  <div class="field grow">
+    <label for="search">Search</label>
+    <input type="search" id="search" name="search" value="<%= query.search || '' %>" placeholder="Order number, name or email">
+  </div>
+  <div class="field">
+    <label for="status">Status</label>
+    <select id="status" name="status" data-autosubmit>
+      <option value="">All statuses</option>
+      <% for (const s of ['pending','confirmed','processing','shipped','delivered','cancelled','refunded']) { %>
+        <option value="<%= s %>" <%= query.status === s ? 'selected' : '' %>><%= s %></option>
+      <% } %>
+    </select>
+  </div>
+  <div class="field">
+    <label for="paymentStatus">Payment</label>
+    <select id="paymentStatus" name="paymentStatus" data-autosubmit>
+      <option value="">All</option>
+      <% for (const s of ['unpaid','paid','failed','refunded']) { %>
+        <option value="<%= s %>" <%= query.paymentStatus === s ? 'selected' : '' %>><%= s %></option>
+      <% } %>
+    </select>
+  </div>
+  <div class="field">
+    <label for="from">From</label>
+    <input type="date" id="from" name="from" value="<%= query.from || '' %>">
+  </div>
+  <div class="field">
+    <label for="to">To</label>
+    <input type="date" id="to" name="to" value="<%= query.to || '' %>">
+  </div>
+  <button class="btn btn-secondary" type="submit">Apply</button>
+  <a class="btn btn-ghost" href="/admin/orders">Reset</a>
+</form>
+
+<div class="card">
+  <div class="card-body tight">
+    <% if (!orders.length) { %>
+      <div class="empty"><span class="empty-icon">&#128230;</span><h3>No orders match</h3>
+        <p class="muted">Try clearing the filters.</p></div>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Order</th><th>Customer</th><th>Items</th><th>Status</th><th>Payment</th>
+                <th class="numeric">Total</th><th>Placed</th><th></th></tr>
+          </thead>
+          <tbody>
+            <% for (const order of orders) { %>
+              <tr>
+                <td><a class="cell-strong" href="/admin/orders/<%= order.id %>"><%= order.order_number %></a></td>
+                <td>
+                  <%= order.customer_name %>
+                  <div class="cell-sub truncate"><%= order.customer_email %></div>
+                </td>
+                <td class="cell-sub"><%= order.item_count %></td>
+                <td><span class="badge <%= statusBadge(order.status) %>"><%= order.status %></span></td>
+                <td>
+                  <span class="badge <%= statusBadge(order.payment_status) %>"><%= order.payment_status %></span>
+                  <div class="cell-sub"><%= order.payment_method %></div>
+                </td>
+                <td class="numeric cell-strong"><%= formatMoney(order.total_amount) %></td>
+                <td class="cell-sub nowrap"><%= formatDate(order.placed_at, false) %></td>
+                <td class="text-right"><a class="btn btn-secondary btn-sm" href="/admin/orders/<%= order.id %>">View</a></td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+      <%- include('../../partials/pagination', { basePath: '/admin/orders' }) %>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

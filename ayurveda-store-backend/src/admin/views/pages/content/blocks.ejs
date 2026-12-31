@@ -1,0 +1,83 @@
+<%- include('../../partials/header') %>
+
+<div class="alert alert-info" style="margin:0 0 1.1rem" role="status">
+  <span>Changes here appear on the storefront immediately — the content cache is cleared on save.</span>
+</div>
+
+<form method="post" action="/admin/content" data-dirty-check>
+  <%- csrfField %>
+
+  <% for (const group of groups) { %>
+    <div class="card block-group">
+      <div class="card-header">
+        <div>
+          <h2><%= group.page === 'global' ? 'Global (header & footer)' : group.page %> page</h2>
+          <p class="muted"><%= group.blocks.length %> editable block<%= group.blocks.length === 1 ? '' : 's' %></p>
+        </div>
+      </div>
+      <div class="card-body tight">
+        <% for (const block of group.blocks) { %>
+          <div class="block-row">
+            <div class="block-meta">
+              <strong><%= block.label %></strong>
+              <code><%= block.page %>.<%= block.key %></code>
+              <% if (block.help_text) { %><p class="hint"><%= block.help_text %></p><% } %>
+              <p class="hint"><span class="badge badge-neutral"><%= block.block_type %></span></p>
+            </div>
+
+            <div class="field">
+              <%
+                /* The widget is chosen from the block's declared type, which is
+                   why content_blocks stores `block_type` at all. */
+                const name = `block_${block.id}`;
+              %>
+              <% if (block.block_type === 'textarea') { %>
+                <textarea name="<%= name %>" rows="4"><%= block.fieldValue %></textarea>
+
+              <% } else if (block.block_type === 'richtext') { %>
+                <textarea name="<%= name %>" rows="10" class="code"><%= block.fieldValue %></textarea>
+                <p class="hint">HTML is allowed here.</p>
+
+              <% } else if (block.block_type === 'list' || block.block_type === 'json') { %>
+                <textarea name="<%= name %>" rows="<%= block.block_type === 'list' ? 10 : 5 %>" class="code"><%= block.fieldValue %></textarea>
+                <p class="hint">Valid JSON required. Invalid JSON is rejected rather than saved.</p>
+
+              <% } else if (block.block_type === 'boolean') { %>
+                <div class="checkbox">
+                  <input type="checkbox" id="<%= name %>" name="<%= name %>" <%= block.fieldValue ? 'checked' : '' %>>
+                  <label for="<%= name %>">Enabled</label>
+                </div>
+
+              <% } else if (block.block_type === 'number') { %>
+                <input type="number" name="<%= name %>" value="<%= block.fieldValue %>" step="any">
+
+              <% } else if (block.block_type === 'image') { %>
+                <input type="url" name="<%= name %>" value="<%= block.fieldValue %>" placeholder="https://… or /uploads/media/…">
+                <% if (block.fieldValue) { %>
+                  <img src="<%= block.fieldValue %>" alt="" loading="lazy"
+                       style="margin-top:0.5rem;max-height:110px;border-radius:8px;border:1px solid var(--stone-200)">
+                <% } %>
+                <p class="hint">Paste a URL, or upload in the <a href="/admin/media">media library</a> and copy it here.</p>
+
+              <% } else if (block.block_type === 'url') { %>
+                <input type="text" name="<%= name %>" value="<%= block.fieldValue %>" placeholder="/products">
+
+              <% } else { %>
+                <input type="text" name="<%= name %>" value="<%= block.fieldValue %>">
+              <% } %>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  <% } %>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Save all content</button>
+    <a class="btn btn-secondary" href="/admin/content">Discard changes</a>
+    <span class="spacer"></span>
+    <a class="btn btn-ghost" href="<%= storefrontUrl %>" target="_blank" rel="noopener">Preview storefront &#8599;</a>
+  </div>
+</form>
+
+<%- include('../../partials/footer') %>

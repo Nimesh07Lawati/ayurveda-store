@@ -1,0 +1,38 @@
+<%
+  /* Renders a windowed pager. `meta` is the buildPaginationMeta() block and
+     `query` the current filters, so page links keep them. */
+  const { page, totalPages, total, hasNextPage, hasPrevPage } = meta.pagination;
+  const window = 2;
+  const from = Math.max(1, page - window);
+  const to = Math.min(totalPages, page + window);
+%>
+<% if (total > 0) { %>
+  <div class="pagination-info">
+    Showing page <%= page %> of <%= totalPages %> · <%= total %> total
+  </div>
+<% } %>
+<% if (totalPages > 1) { %>
+  <nav class="pagination" aria-label="Pagination">
+    <a class="<%= hasPrevPage ? '' : 'is-disabled' %>" href="<%= basePath %><%= buildQuery(query, { page: page - 1 }) %>">&lsaquo;</a>
+
+    <% if (from > 1) { %>
+      <a href="<%= basePath %><%= buildQuery(query, { page: 1 }) %>">1</a>
+      <% if (from > 2) { %><span class="is-disabled">…</span><% } %>
+    <% } %>
+
+    <% for (let p = from; p <= to; p++) { %>
+      <% if (p === page) { %>
+        <span class="is-current" aria-current="page"><%= p %></span>
+      <% } else { %>
+        <a href="<%= basePath %><%= buildQuery(query, { page: p }) %>"><%= p %></a>
+      <% } %>
+    <% } %>
+
+    <% if (to < totalPages) { %>
+      <% if (to < totalPages - 1) { %><span class="is-disabled">…</span><% } %>
+      <a href="<%= basePath %><%= buildQuery(query, { page: totalPages }) %>"><%= totalPages %></a>
+    <% } %>
+
+    <a class="<%= hasNextPage ? '' : 'is-disabled' %>" href="<%= basePath %><%= buildQuery(query, { page: page + 1 }) %>">&rsaquo;</a>
+  </nav>
+<% } %>

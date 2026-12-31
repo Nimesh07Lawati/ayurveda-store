@@ -1,0 +1,107 @@
+<%- include('../../partials/header') %>
+
+<form class="filters" method="get" action="/admin/blog">
+  <div class="field grow">
+    <label for="search">Search</label>
+    <input type="search" id="search" name="search" value="<%= query.search || '' %>" placeholder="Title or content">
+  </div>
+  <div class="field">
+    <label for="status">Status</label>
+    <select id="status" name="status" data-autosubmit>
+      <option value="">All</option>
+      <option value="published" <%= query.status === 'published' ? 'selected' : '' %>>Published</option>
+      <option value="draft"     <%= query.status === 'draft' ? 'selected' : '' %>>Draft</option>
+      <option value="archived"  <%= query.status === 'archived' ? 'selected' : '' %>>Archived</option>
+    </select>
+  </div>
+  <button class="btn btn-secondary" type="submit">Apply</button>
+  <a class="btn btn-ghost" href="/admin/blog">Reset</a>
+</form>
+
+<div class="card">
+  <div class="card-body tight">
+    <% if (!posts.length) { %>
+      <div class="empty"><span class="empty-icon">&#9999;&#65039;</span><h3>No posts found</h3>
+        <a class="btn btn-primary" href="/admin/blog/new" style="margin-top:0.6rem">+ New post</a></div>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Post</th><th>Category</th><th>Status</th><th class="numeric">Views</th><th>Published</th><th></th></tr></thead>
+          <tbody>
+            <% for (const post of posts) { %>
+              <tr>
+                <td>
+                  <div class="cell-media">
+                    <% if (post.cover_image_url) { %><img class="thumb" src="<%= post.cover_image_url %>" alt="" loading="lazy"><% } %>
+                    <div style="min-width:0">
+                      <a class="cell-strong" href="/admin/blog/<%= post.id %>/edit"><%= post.title %></a>
+                      <% if (post.is_featured) { %> <span class="badge badge-warning">Featured</span><% } %>
+                      <div class="cell-sub"><%= post.read_minutes %> min read
+                        <% if (post.tags && post.tags.length) { %> · <%= post.tags.join(', ') %><% } %>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td class="cell-sub"><%= post.category_name || '—' %></td>
+                <td><span class="badge <%= statusBadge(post.status) %>"><%= post.status %></span></td>
+                <td class="numeric cell-sub"><%= post.view_count %></td>
+                <td class="cell-sub nowrap"><%= post.published_at ? formatDate(post.published_at, false) : '—' %></td>
+                <td class="text-right nowrap">
+                  <div class="btn-row" style="justify-content:flex-end">
+                    <a class="btn btn-secondary btn-sm" href="/admin/blog/<%= post.id %>/edit">Edit</a>
+                    <form class="inline-form" method="post" action="/admin/blog/<%= post.id %>/delete"
+                          data-confirm="Delete &quot;<%= post.title %>&quot;?">
+                      <%- csrfField %>
+                      <button class="btn btn-ghost btn-sm" type="submit">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+      <%- include('../../partials/pagination', { basePath: '/admin/blog' }) %>
+    <% } %>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>Categories</h2></div>
+  <div class="card-body">
+    <% if (categories.length) { %>
+      <div class="table-wrap" style="margin-bottom:1rem">
+        <table>
+          <thead><tr><th>Name</th><th>Slug</th><th class="numeric">Posts</th><th></th></tr></thead>
+          <tbody>
+            <% for (const category of categories) { %>
+              <tr>
+                <td class="cell-strong"><%= category.name %></td>
+                <td><code class="inline"><%= category.slug %></code></td>
+                <td class="numeric"><%= category.post_count %></td>
+                <td class="text-right">
+                  <form class="inline-form" method="post" action="/admin/blog-categories/<%= category.id %>/delete"
+                        data-confirm="Delete category &quot;<%= category.name %>&quot;? Its posts become uncategorised.">
+                    <%- csrfField %>
+                    <button class="btn btn-ghost btn-sm" type="submit">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+
+    <form method="post" action="/admin/blog-categories">
+      <%- csrfField %>
+      <div class="row">
+        <input type="text" name="name" placeholder="New category name" required style="max-width:260px">
+        <input type="number" name="sortOrder" value="0" style="max-width:90px" title="Sort order">
+        <button class="btn btn-secondary" type="submit">Add category</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

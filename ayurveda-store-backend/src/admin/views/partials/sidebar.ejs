@@ -1,0 +1,71 @@
+<%
+  /* `nav` is assembled here rather than in each controller so adding a CMS
+     section means touching one file. `match` drives the active highlight. */
+  const sections = [
+    { heading: null, items: [
+      { label: 'Dashboard', href: '/admin', icon: '◳', match: /^\/admin\/?$/ },
+    ]},
+    { heading: 'Catalogue', items: [
+      { label: 'Products',   href: '/admin/products',   icon: '▦', match: /^\/admin\/products/ },
+      { label: 'Categories', href: '/admin/categories', icon: '☷', match: /^\/admin\/categories/ },
+      { label: 'Coupons',    href: '/admin/coupons',    icon: '✂', match: /^\/admin\/coupons/ },
+    ]},
+    { heading: 'Sales', items: [
+      { label: 'Orders',  href: '/admin/orders',  icon: '✉', match: /^\/admin\/orders/, badge: counts.pendingOrders },
+      { label: 'Reviews', href: '/admin/reviews', icon: '★', match: /^\/admin\/reviews/, badge: counts.pendingReviews },
+    ]},
+    { heading: 'Content', items: [
+      { label: 'Site content', href: '/admin/content',      icon: '✎', match: /^\/admin\/content/ },
+      { label: 'Pages',        href: '/admin/pages',        icon: '☰', match: /^\/admin\/pages/ },
+      { label: 'Blog',         href: '/admin/blog',         icon: '✍', match: /^\/admin\/blog/ },
+      { label: 'Navigation',   href: '/admin/navigation',   icon: '≡', match: /^\/admin\/navigation/ },
+      { label: 'FAQs',         href: '/admin/faqs',         icon: '?',      match: /^\/admin\/faqs/ },
+      { label: 'Testimonials', href: '/admin/testimonials', icon: '❝', match: /^\/admin\/testimonials/ },
+      { label: 'Media',        href: '/admin/media',        icon: '▣', match: /^\/admin\/media/ },
+    ]},
+    { heading: 'Store', items: [
+      { label: 'Messages',  href: '/admin/messages',  icon: '⚑', match: /^\/admin\/messages/, badge: counts.unreadMessages },
+      { label: 'Subscribers', href: '/admin/subscribers', icon: '✉', match: /^\/admin\/subscribers/ },
+      { label: 'Settings',  href: '/admin/settings',  icon: '⚙', match: /^\/admin\/settings/ },
+    ]},
+  ];
+  if (currentUser && currentUser.role === 'admin') {
+    sections.push({ heading: 'Administration', items: [
+      { label: 'Users',     href: '/admin/users',     icon: '☻', match: /^\/admin\/users/ },
+      { label: 'Audit log', href: '/admin/audit',     icon: '⌗', match: /^\/admin\/audit/ },
+    ]});
+  }
+%>
+<aside class="sidebar">
+  <div class="brand">
+    <span class="brand-mark">&#127807;</span>
+    <span class="brand-text"><strong>AyurVeda</strong><small>Content Manager</small></span>
+  </div>
+
+  <nav class="nav">
+    <% for (const section of sections) { %>
+      <% if (section.heading) { %><p class="nav-heading"><%= section.heading %></p><% } %>
+      <% for (const item of section.items) { %>
+        <a class="nav-link <%= item.match.test(currentPath) ? 'is-active' : '' %>" href="<%= item.href %>">
+          <span class="nav-icon" aria-hidden="true"><%= item.icon %></span>
+          <span><%= item.label %></span>
+          <% if (item.badge) { %><span class="nav-badge"><%= item.badge %></span><% } %>
+        </a>
+      <% } %>
+    <% } %>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="who">
+      <span class="avatar"><%= (currentUser.first_name || '?').charAt(0).toUpperCase() %></span>
+      <span class="who-text">
+        <strong><%= currentUser.first_name %> <%= currentUser.last_name %></strong>
+        <small><%= currentUser.role %></small>
+      </span>
+    </div>
+    <form method="post" action="/admin/logout">
+      <%- csrfField %>
+      <button class="btn btn-ghost btn-block" type="submit">Sign out</button>
+    </form>
+  </div>
+</aside>
