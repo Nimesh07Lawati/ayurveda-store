@@ -175,14 +175,24 @@ export async function purgeExpiredTokens() {
   return rowCount;
 }
 
-/** Cookie options shared by the refresh and admin-session cookies. */
+/**
+ * Cookie options shared by the refresh and admin-session cookies.
+ *
+ * SameSite defaults to 'lax', which covers same-registrable-domain setups and
+ * local development. A cross-domain storefront must set COOKIE_SAMESITE=none,
+ * and browsers only accept that on a Secure cookie — so 'none' forces secure
+ * on regardless of NODE_ENV, otherwise the browser would silently drop it.
+ */
 export function cookieOptions(maxAgeMs) {
+  const sameSite = env.auth.cookieSameSite ?? (env.isProduction ? 'strict' : 'lax');
+
   return {
     httpOnly: true,
-    secure: env.isProduction,
-    sameSite: env.isProduction ? 'strict' : 'lax',
+    secure: sameSite === 'none' ? true : env.isProduction,
+    sameSite,
     path: '/',
     maxAge: maxAgeMs,
+    ...(env.auth.cookieDomain ? { domain: env.auth.cookieDomain } : {}),
   };
 }
 

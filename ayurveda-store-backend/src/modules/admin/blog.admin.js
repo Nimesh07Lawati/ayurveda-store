@@ -11,6 +11,7 @@ import { safeParseForm } from '../../middleware/validate.js';
 import { recordAudit, diffFields } from '../../utils/audit.js';
 import { NotFoundError } from '../../utils/errors.js';
 import * as blogService from '../blog/blog.service.js';
+import { revalidateStorefront } from '../../utils/revalidate.js';
 import { renderPage, checkbox, nullIfBlank, csvToArray } from './admin.helpers.js';
 
 const postSchema = z.object({
@@ -106,6 +107,7 @@ export const createPost = asyncHandler(async (req, res) => {
 
   const post = await blogService.createPost(parsed.data, req.user.id);
 
+  revalidateStorefront(['blog']);
   await recordAudit({
     user: req.user, action: 'create', entityType: 'blog_post',
     entityId: post.id, entityLabel: post.title, ip: req.ip,
@@ -139,6 +141,7 @@ export const updatePost = asyncHandler(async (req, res) => {
     slug: nullIfBlank(req.body.slug) ?? undefined,
   });
 
+  revalidateStorefront(['blog']);
   await recordAudit({
     user: req.user, action: 'update', entityType: 'blog_post',
     entityId: after.id, entityLabel: after.title,
@@ -159,6 +162,7 @@ export const deletePost = asyncHandler(async (req, res) => {
 
   await blogService.deletePost(post.id);
 
+  revalidateStorefront(['blog']);
   await recordAudit({
     user: req.user, action: 'delete', entityType: 'blog_post',
     entityId: post.id, entityLabel: post.title, ip: req.ip,

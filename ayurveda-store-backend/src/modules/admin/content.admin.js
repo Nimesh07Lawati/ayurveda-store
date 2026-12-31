@@ -21,6 +21,7 @@ import { recordAudit, diffFields } from '../../utils/audit.js';
 import { NotFoundError, BadRequestError } from '../../utils/errors.js';
 import { uniqueSlug } from '../../utils/slug.js';
 import * as contentService from '../content/content.service.js';
+import { revalidateStorefront } from '../../utils/revalidate.js';
 import { renderPage, checkbox, nullIfBlank, linesToArray } from './admin.helpers.js';
 
 // ═══════════════════════════ content blocks ═════════════════════════════════
@@ -136,6 +137,7 @@ export const updateContentBlocks = asyncHandler(async (req, res) => {
 
   // Edits must show on the storefront immediately, not after the cache TTL.
   contentService.invalidateContentCache();
+  revalidateStorefront(['content']);
 
   if (problems.length > 0) {
     return res.flashRedirect('error', `Some blocks were not saved — ${problems.join('; ')}`, '/admin/content');
@@ -242,6 +244,7 @@ export const updateSettings = asyncHandler(async (req, res) => {
   });
 
   contentService.invalidateContentCache();
+  revalidateStorefront(['content']);
 
   if (problems.length > 0) {
     return res.flashRedirect('error', `Some settings were not saved — ${problems.join('; ')}`, '/admin/settings');
@@ -334,6 +337,7 @@ export const createPage = asyncHandler(async (req, res) => {
   );
 
   contentService.invalidateContentCache();
+  revalidateStorefront(['content']);
 
   await recordAudit({
     user: req.user, action: 'create', entityType: 'page',
@@ -389,6 +393,7 @@ export const updatePage = asyncHandler(async (req, res) => {
   );
 
   contentService.invalidateContentCache();
+  revalidateStorefront(['content']);
 
   await recordAudit({
     user: req.user, action: 'update', entityType: 'page',
@@ -419,6 +424,7 @@ export const deletePage = asyncHandler(async (req, res) => {
 
   await query('DELETE FROM pages WHERE id = $1', [page.id]);
   contentService.invalidateContentCache();
+  revalidateStorefront(['content']);
 
   await recordAudit({
     user: req.user, action: 'delete', entityType: 'page',
@@ -468,6 +474,7 @@ export const createNavItem = asyncHandler(async (req, res) => {
   );
 
   contentService.invalidateContentCache();
+  revalidateStorefront(['content']);
 
   await recordAudit({
     user: req.user, action: 'create', entityType: 'navigation_item',
@@ -495,6 +502,7 @@ export const updateNavItem = asyncHandler(async (req, res) => {
   if (!item) throw new NotFoundError('Navigation item');
 
   contentService.invalidateContentCache();
+  revalidateStorefront(['content']);
   return res.flashRedirect('success', `Link "${item.label}" saved.`, '/admin/navigation');
 });
 
@@ -504,6 +512,7 @@ export const deleteNavItem = asyncHandler(async (req, res) => {
   if (!item) throw new NotFoundError('Navigation item');
 
   contentService.invalidateContentCache();
+  revalidateStorefront(['content']);
 
   await recordAudit({
     user: req.user, action: 'delete', entityType: 'navigation_item',
@@ -541,6 +550,7 @@ export const createFaq = asyncHandler(async (req, res) => {
   );
 
   contentService.invalidateContentCache();
+  revalidateStorefront(['content']);
   await recordAudit({ user: req.user, action: 'create', entityType: 'faq', entityId: faq.id, entityLabel: faq.question, ip: req.ip });
 
   return res.flashRedirect('success', 'FAQ added.', '/admin/faqs');
@@ -561,6 +571,7 @@ export const updateFaq = asyncHandler(async (req, res) => {
   if (!faq) throw new NotFoundError('FAQ');
 
   contentService.invalidateContentCache();
+  revalidateStorefront(['content']);
   return res.flashRedirect('success', 'FAQ saved.', '/admin/faqs');
 });
 
@@ -569,6 +580,7 @@ export const deleteFaq = asyncHandler(async (req, res) => {
   if (!faq) throw new NotFoundError('FAQ');
 
   contentService.invalidateContentCache();
+  revalidateStorefront(['content']);
   return res.flashRedirect('success', 'FAQ deleted.', '/admin/faqs');
 });
 
@@ -606,6 +618,7 @@ export const createTestimonial = asyncHandler(async (req, res) => {
   );
 
   contentService.invalidateContentCache();
+  revalidateStorefront(['content']);
   await recordAudit({ user: req.user, action: 'create', entityType: 'testimonial', entityId: testimonial.id, entityLabel: testimonial.author_name, ip: req.ip });
 
   return res.flashRedirect('success', 'Testimonial added.', '/admin/testimonials');
@@ -631,6 +644,7 @@ export const updateTestimonial = asyncHandler(async (req, res) => {
   if (!testimonial) throw new NotFoundError('Testimonial');
 
   contentService.invalidateContentCache();
+  revalidateStorefront(['content']);
   return res.flashRedirect('success', 'Testimonial saved.', '/admin/testimonials');
 });
 
@@ -639,6 +653,7 @@ export const deleteTestimonial = asyncHandler(async (req, res) => {
   if (!testimonial) throw new NotFoundError('Testimonial');
 
   contentService.invalidateContentCache();
+  revalidateStorefront(['content']);
   return res.flashRedirect('success', 'Testimonial deleted.', '/admin/testimonials');
 });
 

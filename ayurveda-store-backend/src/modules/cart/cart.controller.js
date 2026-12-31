@@ -10,6 +10,7 @@ import env from '../../config/env.js';
 import asyncHandler from '../../utils/async-handler.js';
 import { sendSuccess } from '../../utils/response.js';
 import * as cartService from './cart.service.js';
+import { cookieOptions } from '../auth/token.service.js';
 
 const GUEST_COOKIE_MAX_AGE = 30 * 24 * 60 * 60 * 1000; // matches the purge window
 
@@ -30,13 +31,9 @@ async function cartFor(req, res, { create = true } = {}) {
   if (!sessionToken) {
     if (!create) return null;
     sessionToken = cartService.newSessionToken();
-    res.cookie(env.auth.guestCartCookieName, sessionToken, {
-      httpOnly: true,
-      secure: env.isProduction,
-      sameSite: env.isProduction ? 'strict' : 'lax',
-      path: '/',
-      maxAge: GUEST_COOKIE_MAX_AGE,
-    });
+    // Same options as the auth cookies, so a cross-domain storefront only has
+    // to configure COOKIE_SAMESITE once.
+    res.cookie(env.auth.guestCartCookieName, sessionToken, cookieOptions(GUEST_COOKIE_MAX_AGE));
   }
 
   return cartService.resolveCart({ sessionToken }, { create });

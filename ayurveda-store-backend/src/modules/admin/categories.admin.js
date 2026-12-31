@@ -12,6 +12,7 @@ import { recordAudit, diffFields } from '../../utils/audit.js';
 import { NotFoundError } from '../../utils/errors.js';
 import * as categoryService from '../categories/category.service.js';
 import { invalidateContentCache } from '../content/content.service.js';
+import { revalidateStorefront } from '../../utils/revalidate.js';
 import { renderPage, checkbox, nullIfBlank } from './admin.helpers.js';
 
 const categorySchema = z.object({
@@ -104,6 +105,7 @@ export const createCategory = asyncHandler(async (req, res) => {
 
   const category = await categoryService.createCategory(parsed.data);
   invalidateContentCache();
+  revalidateStorefront(['catalogue', 'content']);
 
   await recordAudit({
     user: req.user, action: 'create', entityType: 'category',
@@ -138,6 +140,7 @@ export const updateCategory = asyncHandler(async (req, res) => {
   }
 
   invalidateContentCache();
+  revalidateStorefront(['catalogue', 'content']);
 
   await recordAudit({
     user: req.user, action: 'update', entityType: 'category',
@@ -161,6 +164,7 @@ export const deleteCategory = asyncHandler(async (req, res) => {
   }
 
   invalidateContentCache();
+  revalidateStorefront(['catalogue', 'content']);
 
   await recordAudit({
     user: req.user, action: 'delete', entityType: 'category',

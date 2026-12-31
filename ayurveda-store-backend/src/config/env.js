@@ -75,12 +75,45 @@ const env = {
     refreshCookieName: 'ayur_refresh_token',
     /** Cookie holding an anonymous visitor's cart token. */
     guestCartCookieName: 'ayur_cart_token',
+
+    /**
+     * SameSite policy for the session cookies.
+     *
+     * The default is 'lax', which is correct whenever the storefront and the
+     * API share a registrable domain — including local development, since
+     * SameSite ignores the port and so localhost:3000 -> localhost:4000 counts
+     * as same-site.
+     *
+     * A storefront deployed on a genuinely different domain (Vercel talking to
+     * Render, say) is cross-site, and 'lax' would stop the browser sending the
+     * cart and refresh cookies at all. That deployment needs 'none', which
+     * browsers only honour on a Secure cookie over HTTPS.
+     */
+    cookieSameSite: ['lax', 'strict', 'none'].includes(process.env.COOKIE_SAMESITE)
+      ? process.env.COOKIE_SAMESITE
+      : null,
+    /** Explicit cookie domain, e.g. '.example.com' to share across subdomains. */
+    cookieDomain: process.env.COOKIE_DOMAIN || null,
   },
 
   cors: {
     origins: list(process.env.CORS_ORIGINS, ['http://localhost:3000']),
   },
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000',
+
+  /**
+   * Storefront cache invalidation webhook.
+   *
+   * Optional. When a secret is set, every CMS content write pings the Next.js
+   * app so its cached pages refresh immediately instead of waiting out their
+   * revalidate window.
+   */
+  storefront: {
+    revalidateUrl:
+      process.env.STOREFRONT_REVALIDATE_URL ||
+      `${process.env.FRONTEND_URL || 'http://localhost:3000'}/api/revalidate`,
+    revalidateSecret: process.env.REVALIDATE_SECRET || null,
+  },
 
   uploads: {
     dir: path.isAbsolute(process.env.UPLOAD_DIR || '')

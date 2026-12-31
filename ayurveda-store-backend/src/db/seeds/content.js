@@ -111,6 +111,9 @@ export const contentBlocks = [
     value: 'Founder & Ayurvedic Practitioner' },
   { page: 'about', key: 'owner_image', label: 'Founder photo', blockType: 'image', sortOrder: 7,
     value: '/images/owner-dik.jpeg' },
+  { page: 'about', key: 'owner_experience', label: 'Founder experience badge', blockType: 'text', sortOrder: 7,
+    helpText: 'Shown on the floating card over the portrait.',
+    value: '20+ years in practice' },
   { page: 'about', key: 'owner_bio', label: 'Founder biography', blockType: 'textarea', sortOrder: 8,
     value: 'With over two decades studying and practising Ayurveda across Nepal and India, our founder started AyurVeda Store after years of watching good formulations get diluted on their way to the shelf. Every product here is one he prepares, uses and stands behind personally.' },
 
@@ -119,6 +122,11 @@ export const contentBlocks = [
     value: 'Bringing ancient Ayurvedic wisdom to modern wellness seekers.' },
   { page: 'global', key: 'footer_copyright', label: 'Copyright line', blockType: 'text', sortOrder: 2,
     value: 'AyurVeda Store. All rights reserved.' },
+  { page: 'global', key: 'newsletter_title', label: 'Footer newsletter heading', blockType: 'text', sortOrder: 4,
+    value: 'Join the AyurVeda Circle' },
+  { page: 'home', key: 'show_contact_link', label: 'Show "talk to our practitioner" link', blockType: 'boolean', sortOrder: 22,
+    helpText: 'Appears under the newsletter box on the homepage.',
+    value: true },
   { page: 'global', key: 'contact_page_intro', label: 'Contact page intro', blockType: 'textarea', sortOrder: 3,
     value: 'Questions about a product, an order, or which formulation suits you? Send us a note — we reply within 24 hours.' },
 ];

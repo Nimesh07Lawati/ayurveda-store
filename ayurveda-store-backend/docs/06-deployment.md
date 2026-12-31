@@ -57,6 +57,10 @@ PGPASSWORD=
 | `REFRESH_TOKEN_TTL_DAYS` | `30` | |
 | `BCRYPT_ROUNDS` | `12` | |
 | `CORS_ORIGINS` | `http://localhost:3000` | Comma-separated. **Must include your deployed storefront** |
+| `COOKIE_SAMESITE` | unset (`lax`) | Set `none` only when the storefront is on a different registrable domain; requires HTTPS |
+| `COOKIE_DOMAIN` | unset | e.g. `.example.com` to share cookies across subdomains |
+| `REVALIDATE_SECRET` | unset | Shared secret for the storefront's `/api/revalidate` webhook; must match the frontend |
+| `STOREFRONT_REVALIDATE_URL` | `<FRONTEND_URL>/api/revalidate` | Override if the webhook lives elsewhere |
 | `FRONTEND_URL` | `http://localhost:3000` | "View store" links in the CMS |
 | `UPLOAD_DIR` | `uploads` | |
 | `MAX_UPLOAD_MB` | `5` | |
@@ -201,6 +205,9 @@ Honest list of what is not built:
   table and the email sender above.
 - **No image resizing.** Uploads are stored as sent. Adding `sharp` to generate
   thumbnails would reduce storefront payloads.
+- **Storefront integration caveats.** A storefront on a *different domain* from
+  the API needs `COOKIE_SAMESITE=none` over HTTPS, or the browser silently
+  withholds the cart and session cookies. Same registrable domain needs nothing.
 - **No automated test suite beyond the smoke test.** The smoke test covers the
   critical paths end to end; unit tests around the pricing service and the
   order state machine would be the highest-value addition.

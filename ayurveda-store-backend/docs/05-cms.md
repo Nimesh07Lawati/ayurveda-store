@@ -69,6 +69,13 @@ This is verified end to end by the smoke test — it edits `home.hero_title`
 through the CMS form and asserts `GET /api/v1/content/blocks/home` returns the
 new value on the very next request.
 
+The storefront caches API reads of its own, so every content write also pings
+its `/api/revalidate` webhook (`REVALIDATE_SECRET` must match on both sides).
+Without that, time-based revalidation alone gives a confusing result: the admin
+saves, reloads, sees no change, reloads again and *still* sees the old copy,
+because stale-while-revalidate serves the stale page once more before
+refreshing. With the webhook, a save is visible on the very next reload.
+
 > **If you run more than one Node process**, see
 > [deployment](./06-deployment.md#running-more-than-one-process) — the
 > in-process cache is the one piece of state that does not scale horizontally

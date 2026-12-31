@@ -17,6 +17,7 @@ import { createUploader, publicUrlFor, deleteUploadedFile } from '../../middlewa
 import { NotFoundError } from '../../utils/errors.js';
 import * as productService from '../products/product.service.js';
 import { createProductSchema, updateProductSchema } from '../products/product.schema.js';
+import { revalidateStorefront } from '../../utils/revalidate.js';
 import { renderPage, checkbox, nullIfBlank, linesToArray } from './admin.helpers.js';
 
 const upload = createUploader('products');
@@ -113,6 +114,7 @@ export const createProduct = asyncHandler(async (req, res) => {
 
   const product = await productService.createProduct(parsed.data);
 
+  revalidateStorefront(['catalogue']);
   await recordAudit({
     user: req.user, action: 'create', entityType: 'product',
     entityId: product.id, entityLabel: product.name, ip: req.ip,
@@ -165,6 +167,7 @@ export const updateProduct = asyncHandler(async (req, res) => {
 
   const after = await productService.updateProduct(req.params.id, parsed.data);
 
+  revalidateStorefront(['catalogue']);
   await recordAudit({
     user: req.user, action: 'update', entityType: 'product',
     entityId: after.id, entityLabel: after.name,
@@ -189,6 +192,7 @@ export const deleteProduct = asyncHandler(async (req, res) => {
     return res.flashRedirect('error', error.message, '/admin/products');
   }
 
+  revalidateStorefront(['catalogue']);
   await recordAudit({
     user: req.user, action: 'delete', entityType: 'product',
     entityId: product.id, entityLabel: product.name, ip: req.ip,
@@ -205,6 +209,7 @@ export const toggleActive = asyncHandler(async (req, res) => {
   );
   if (!product) throw new NotFoundError('Product');
 
+  revalidateStorefront(['catalogue']);
   await recordAudit({
     user: req.user, action: product.is_active ? 'publish' : 'unpublish',
     entityType: 'product', entityId: product.id, entityLabel: product.name, ip: req.ip,
@@ -227,6 +232,7 @@ export const adjustStock = asyncHandler(async (req, res) => {
 
   const product = await productService.adjustStock(req.params.id, delta);
 
+  revalidateStorefront(['catalogue']);
   await recordAudit({
     user: req.user, action: 'adjust_stock', entityType: 'product',
     entityId: product.id, entityLabel: product.name,
@@ -284,7 +290,8 @@ export const uploadImages = [
       );
     }
 
-    await recordAudit({
+    revalidateStorefront(['catalogue']);
+  await recordAudit({
       user: req.user, action: 'upload_images', entityType: 'product',
       entityId: product.id, entityLabel: product.name,
       changes: { count: req.files.length }, ip: req.ip,
