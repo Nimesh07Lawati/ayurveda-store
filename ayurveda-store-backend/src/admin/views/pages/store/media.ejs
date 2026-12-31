@@ -1,0 +1,52 @@
+<%- include('../../partials/header') %>
+
+<div class="card">
+  <div class="card-header"><h2>Upload</h2></div>
+  <div class="card-body">
+    <form method="post" action="/admin/media" enctype="multipart/form-data">
+      <%- csrfField %>
+      <div class="row">
+        <input type="file" name="files" accept="image/*" multiple required style="flex:1">
+        <input type="text" name="altText" placeholder="Alt text (optional)" style="max-width:240px">
+        <button class="btn btn-primary" type="submit">Upload</button>
+      </div>
+      <p class="hint">JPEG, PNG, WebP, GIF or AVIF. Up to 10 files at a time.</p>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>Library</h2></div>
+  <div class="card-body">
+    <% if (!assets.length) { %>
+      <div class="empty"><span class="empty-icon">&#128444;&#65039;</span><h3>Nothing uploaded yet</h3>
+        <p class="muted">Upload images above, then copy their URLs into products, posts or content blocks.</p></div>
+    <% } else { %>
+      <div class="media-grid">
+        <% for (const asset of assets) { %>
+          <div class="media-item">
+            <img src="<%= asset.url %>" alt="<%= asset.alt_text %>" loading="lazy">
+            <div class="media-meta">
+              <strong title="<%= asset.original_name %>"><%= asset.original_name %></strong>
+              <%= Math.round(asset.size_bytes / 1024) %> KB · <%= timeAgo(asset.created_at) %>
+            </div>
+            <div class="media-url">
+              <input type="text" value="<%= asset.url %>" readonly onclick="this.select()">
+              <button type="button" class="btn btn-ghost btn-sm" data-copy="<%= asset.url %>">Copy</button>
+            </div>
+            <div class="media-url">
+              <form method="post" action="/admin/media/<%= asset.id %>/delete"
+                    data-confirm="Delete &quot;<%= asset.original_name %>&quot;?" style="width:100%">
+                <%- csrfField %>
+                <button class="btn btn-ghost btn-sm btn-block" type="submit">Delete</button>
+              </form>
+            </div>
+          </div>
+        <% } %>
+      </div>
+      <%- include('../../partials/pagination', { basePath: '/admin/media' }) %>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

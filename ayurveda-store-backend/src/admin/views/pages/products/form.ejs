@@ -1,0 +1,263 @@
+<%- include('../../partials/header') %>
+
+<% if (Object.keys(errors).length) { %>
+  <div class="inline-errors">
+    <strong>Please fix these fields:</strong>
+    <ul><% for (const [field, message] of Object.entries(errors)) { %><li><%= field %>: <%= message %></li><% } %></ul>
+  </div>
+<% } %>
+
+<form method="post" action="<%= product ? `/admin/products/${product.id}` : '/admin/products' %>" data-dirty-check>
+  <%- csrfField %>
+
+  <div class="detail-grid">
+    <!-- ── Main column ───────────────────────────────────────────────────── -->
+    <div>
+      <div class="card">
+        <div class="card-header"><h2>Basics</h2></div>
+        <div class="card-body">
+          <div class="field">
+            <label for="name">Product name <span class="required">*</span></label>
+            <input type="text" id="name" name="name" value="<%= values.name || '' %>"
+                   class="<%= errors.name ? 'has-error' : '' %>" data-slug-source required>
+            <% if (errors.name) { %><p class="error"><%= errors.name %></p><% } %>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="slug">URL slug</label>
+              <input type="text" id="slug" name="slug" value="<%= values.slug || '' %>"
+                     class="<%= errors.slug ? 'has-error' : '' %>" data-slug-target placeholder="auto-generated">
+              <p class="hint"><%= storefrontUrl %>/products/<strong><%= values.slug || 'your-product' %></strong></p>
+              <% if (errors.slug) { %><p class="error"><%= errors.slug %></p><% } %>
+            </div>
+            <div class="field">
+              <label for="sku">SKU <span class="required">*</span></label>
+              <input type="text" id="sku" name="sku" value="<%= values.sku || '' %>"
+                     class="<%= errors.sku ? 'has-error' : '' %>" required>
+              <p class="hint">Unique stock code, e.g. AYU-TRI-100</p>
+              <% if (errors.sku) { %><p class="error"><%= errors.sku %></p><% } %>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="shortDescription">Short description</label>
+            <input type="text" id="shortDescription" name="shortDescription" value="<%= values.shortDescription || '' %>"
+                   maxlength="400" placeholder="One line shown on product cards">
+          </div>
+
+          <div class="field">
+            <label for="description">Full description</label>
+            <textarea id="description" name="description" rows="8"><%= values.description || '' %></textarea>
+            <p class="hint">Shown on the product page. Basic HTML is allowed.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>Ayurvedic detail</h2></div>
+        <div class="card-body">
+          <div class="field">
+            <label for="benefits">Key benefits</label>
+            <textarea id="benefits" name="benefits" rows="5" placeholder="One benefit per line"><%= values.benefits || '' %></textarea>
+            <p class="hint">One per line. Rendered as a bullet list on the product page.</p>
+          </div>
+          <div class="field">
+            <label for="ingredients">Ingredients</label>
+            <textarea id="ingredients" name="ingredients" rows="3"><%= values.ingredients || '' %></textarea>
+          </div>
+          <div class="field">
+            <label for="usageInstructions">How to use</label>
+            <textarea id="usageInstructions" name="usageInstructions" rows="3"><%= values.usageInstructions || '' %></textarea>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="dosage">Dosage</label>
+              <input type="text" id="dosage" name="dosage" value="<%= values.dosage || '' %>" placeholder="1 capsule twice daily">
+            </div>
+            <div class="field">
+              <label for="unitLabel">Unit label</label>
+              <input type="text" id="unitLabel" name="unitLabel" value="<%= values.unitLabel || 'unit' %>" placeholder="100 g jar">
+            </div>
+            <div class="field">
+              <label for="weightGrams">Weight (grams)</label>
+              <input type="number" id="weightGrams" name="weightGrams" value="<%= values.weightGrams || '' %>" min="0">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>Search engine listing</h2></div>
+        <div class="card-body">
+          <div class="field">
+            <label for="metaTitle">Meta title</label>
+            <input type="text" id="metaTitle" name="metaTitle" value="<%= values.metaTitle || '' %>" maxlength="200">
+          </div>
+          <div class="field">
+            <label for="metaDescription">Meta description</label>
+            <textarea id="metaDescription" name="metaDescription" rows="2" maxlength="400"><%= values.metaDescription || '' %></textarea>
+            <p class="hint">Falls back to the short description when empty.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Sidebar column ────────────────────────────────────────────────── -->
+    <div>
+      <div class="card">
+        <div class="card-header"><h2>Visibility</h2></div>
+        <div class="card-body">
+          <div class="checkbox">
+            <input type="checkbox" id="isActive" name="isActive" <%= values.isActive ? 'checked' : '' %>>
+            <div><label for="isActive">Active</label><p class="hint">Visible on the storefront.</p></div>
+          </div>
+          <div class="checkbox">
+            <input type="checkbox" id="isFeatured" name="isFeatured" <%= values.isFeatured ? 'checked' : '' %>>
+            <div><label for="isFeatured">Featured</label><p class="hint">Shown in the homepage bestsellers row.</p></div>
+          </div>
+          <div class="field" style="margin-top:0.8rem">
+            <label for="badge">Badge</label>
+            <input type="text" id="badge" name="badge" value="<%= values.badge || '' %>" maxlength="40" placeholder="Bestseller">
+          </div>
+          <div class="field">
+            <label for="categoryId">Category</label>
+            <select id="categoryId" name="categoryId">
+              <option value="">Uncategorised</option>
+              <% for (const category of categories) { %>
+                <option value="<%= category.id %>" <%= values.categoryId === category.id ? 'selected' : '' %>><%= category.name %></option>
+              <% } %>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>Pricing</h2></div>
+        <div class="card-body">
+          <div class="field">
+            <label for="price">Price (<%= currency %>) <span class="required">*</span></label>
+            <input type="number" id="price" name="price" value="<%= values.price || '' %>"
+                   step="0.01" min="0" class="<%= errors.price ? 'has-error' : '' %>" required>
+            <% if (errors.price) { %><p class="error"><%= errors.price %></p><% } %>
+          </div>
+          <div class="field">
+            <label for="compareAtPrice">Compare-at price</label>
+            <input type="number" id="compareAtPrice" name="compareAtPrice" value="<%= values.compareAtPrice || '' %>"
+                   step="0.01" min="0" class="<%= errors.compareAtPrice ? 'has-error' : '' %>">
+            <p class="hint">Shown struck through. Must be at or above the price.</p>
+            <% if (errors.compareAtPrice) { %><p class="error"><%= errors.compareAtPrice %></p><% } %>
+          </div>
+          <div class="field">
+            <label for="costPrice">Cost price</label>
+            <input type="number" id="costPrice" name="costPrice" value="<%= values.costPrice || '' %>" step="0.01" min="0">
+            <p class="hint">Internal only — never sent to the storefront.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>Inventory</h2></div>
+        <div class="card-body">
+          <div class="checkbox">
+            <input type="checkbox" id="trackInventory" name="trackInventory" <%= values.trackInventory ? 'checked' : '' %>>
+            <div><label for="trackInventory">Track inventory</label></div>
+          </div>
+          <div class="checkbox">
+            <input type="checkbox" id="allowBackorder" name="allowBackorder" <%= values.allowBackorder ? 'checked' : '' %>>
+            <div><label for="allowBackorder">Allow backorders</label><p class="hint">Sell past zero stock.</p></div>
+          </div>
+          <div class="form-grid" style="margin-top:0.8rem">
+            <div class="field">
+              <label for="stockQuantity">Stock</label>
+              <input type="number" id="stockQuantity" name="stockQuantity" value="<%= values.stockQuantity ?? 0 %>" min="0">
+            </div>
+            <div class="field">
+              <label for="lowStockThreshold">Low-stock alert at</label>
+              <input type="number" id="lowStockThreshold" name="lowStockThreshold" value="<%= values.lowStockThreshold ?? 5 %>" min="0">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit"><%= product ? 'Save changes' : 'Create product' %></button>
+    <a class="btn btn-secondary" href="/admin/products">Cancel</a>
+    <span class="spacer"></span>
+    <% if (product) { %>
+      <a class="btn btn-ghost" href="<%= storefrontUrl %>/products/<%= product.slug %>" target="_blank" rel="noopener">Preview &#8599;</a>
+    <% } %>
+  </div>
+</form>
+
+<% if (product) { %>
+  <!-- ── Images (separate forms: a file upload must not carry the whole product) -->
+  <div class="card" style="margin-top:1.1rem">
+    <div class="card-header"><h2>Images</h2><span class="muted"><%= images.length %> of 10</span></div>
+    <div class="card-body">
+      <% if (images.length) { %>
+        <div class="media-grid" style="margin-bottom:1rem">
+          <% for (const image of images) { %>
+            <div class="media-item">
+              <img src="<%= image.url %>" alt="<%= image.alt_text %>" loading="lazy">
+              <div class="media-meta">
+                <strong><%= image.is_primary ? 'Primary' : `Position ${image.sort_order}` %></strong>
+              </div>
+              <div class="media-url">
+                <form method="post" action="/admin/products/<%= product.id %>/images/<%= image.id %>/delete"
+                      data-confirm="Remove this image?" style="width:100%">
+                  <%- csrfField %>
+                  <button class="btn btn-ghost btn-sm btn-block" type="submit">Remove</button>
+                </form>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      <% } else { %>
+        <p class="muted" style="margin-bottom:0.8rem">No images yet. The first one uploaded becomes the primary.</p>
+      <% } %>
+
+      <form method="post" action="/admin/products/<%= product.id %>/images" enctype="multipart/form-data">
+        <%- csrfField %>
+        <div class="row">
+          <input type="file" name="images" accept="image/*" multiple required style="flex:1">
+          <button class="btn btn-secondary" type="submit">Upload</button>
+        </div>
+        <p class="hint">JPEG, PNG, WebP, GIF or AVIF. Up to 8 files.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Stock adjustment ──────────────────────────────────────────────── -->
+  <div class="card">
+    <div class="card-header"><h2>Quick stock adjustment</h2></div>
+    <div class="card-body">
+      <form method="post" action="/admin/products/<%= product.id %>/stock">
+        <%- csrfField %>
+        <div class="row">
+          <input type="number" name="delta" placeholder="e.g. 50 or -3" required style="max-width:180px">
+          <button class="btn btn-secondary" type="submit">Apply adjustment</button>
+          <span class="muted">Current stock: <strong><%= product.stock_quantity %></strong></span>
+        </div>
+        <p class="hint">Use a positive number to restock, negative to correct downward. Logged in the audit trail.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Danger zone ───────────────────────────────────────────────────── -->
+  <div class="card">
+    <div class="card-header"><h2>Danger zone</h2></div>
+    <div class="card-body">
+      <form method="post" action="/admin/products/<%= product.id %>/delete"
+            data-confirm="Delete &quot;<%= product.name %>&quot; permanently? This cannot be undone.">
+        <%- csrfField %>
+        <button class="btn btn-danger" type="submit">Delete product</button>
+        <p class="hint">Products that appear in an order cannot be deleted — hide them instead, so order history stays intact.</p>
+      </form>
+    </div>
+  </div>
+<% } %>
+
+<%- include('../../partials/footer') %>

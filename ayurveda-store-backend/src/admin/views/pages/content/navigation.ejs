@@ -1,0 +1,104 @@
+<%- include('../../partials/header') %>
+
+<%
+  /* Each link is its own form. A <form> cannot legally span <tr>/<td>
+     boundaries, so the rows use the block layout rather than a table. */
+%>
+<% for (const group of byLocation) { %>
+  <div class="card">
+    <div class="card-header">
+      <h2><%= group.label %></h2>
+      <span class="muted"><%= group.items.length %> link<%= group.items.length === 1 ? '' : 's' %></span>
+    </div>
+    <div class="card-body tight">
+      <% if (!group.items.length) { %>
+        <div class="empty" style="padding:1.3rem"><p class="muted">No links in this menu yet.</p></div>
+      <% } else { %>
+        <% for (const item of group.items) { %>
+          <div class="block-row">
+            <div class="block-meta">
+              <strong><%= item.label %></strong>
+              <code><%= item.url %></code>
+              <p class="hint">
+                <span class="badge <%= item.is_active ? 'badge-success' : 'badge-neutral' %>">
+                  <%= item.is_active ? 'Visible' : 'Hidden' %>
+                </span>
+              </p>
+            </div>
+            <div>
+              <form method="post" action="/admin/navigation/<%= item.id %>">
+                <%- csrfField %>
+                <div class="form-grid">
+                  <div class="field">
+                    <label>Label</label>
+                    <input type="text" name="label" value="<%= item.label %>" required>
+                  </div>
+                  <div class="field">
+                    <label>URL</label>
+                    <input type="text" name="url" value="<%= item.url %>" required>
+                  </div>
+                  <div class="field">
+                    <label>Order</label>
+                    <input type="number" name="sortOrder" value="<%= item.sort_order %>">
+                  </div>
+                </div>
+                <div class="checkbox">
+                  <input type="checkbox" id="newtab-<%= item.id %>" name="opensNewTab" <%= item.opens_new_tab ? 'checked' : '' %>>
+                  <label for="newtab-<%= item.id %>">Open in a new tab</label>
+                </div>
+                <div class="checkbox">
+                  <input type="checkbox" id="navactive-<%= item.id %>" name="isActive" <%= item.is_active ? 'checked' : '' %>>
+                  <label for="navactive-<%= item.id %>">Visible in the menu</label>
+                </div>
+                <button class="btn btn-secondary btn-sm" type="submit">Save</button>
+              </form>
+              <form method="post" action="/admin/navigation/<%= item.id %>/delete"
+                    data-confirm="Remove &quot;<%= item.label %>&quot; from the menu?" style="margin-top:0.4rem">
+                <%- csrfField %>
+                <button class="btn btn-ghost btn-sm" type="submit">Delete</button>
+              </form>
+            </div>
+          </div>
+        <% } %>
+      <% } %>
+    </div>
+  </div>
+<% } %>
+
+<div class="card">
+  <div class="card-header"><h2>Add a link</h2></div>
+  <div class="card-body">
+    <form method="post" action="/admin/navigation">
+      <%- csrfField %>
+      <div class="form-grid">
+        <div class="field">
+          <label for="location">Menu</label>
+          <select id="location" name="location" required>
+            <% for (const location of locations) { %>
+              <option value="<%= location %>"><%= location.replace(/_/g, ' ') %></option>
+            <% } %>
+          </select>
+        </div>
+        <div class="field">
+          <label for="label">Label</label>
+          <input type="text" id="label" name="label" required placeholder="Wholesale">
+        </div>
+        <div class="field">
+          <label for="url">URL</label>
+          <input type="text" id="url" name="url" required placeholder="/wholesale">
+        </div>
+        <div class="field">
+          <label for="sortOrder">Order</label>
+          <input type="number" id="sortOrder" name="sortOrder" value="0">
+        </div>
+      </div>
+      <div class="checkbox">
+        <input type="checkbox" id="opensNewTab" name="opensNewTab">
+        <label for="opensNewTab">Open in a new tab</label>
+      </div>
+      <button class="btn btn-primary" type="submit">Add link</button>
+    </form>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

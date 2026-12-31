@@ -1,0 +1,40 @@
+<%- include('../../partials/header') %>
+
+<div class="card">
+  <div class="card-body tight">
+    <% if (!subscribers.length) { %>
+      <div class="empty"><span class="empty-icon">&#9993;&#65039;</span><h3>No subscribers yet</h3></div>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Email</th><th>Name</th><th>Source</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+          <tbody>
+            <% for (const subscriber of subscribers) { %>
+              <tr>
+                <td class="cell-strong"><%= subscriber.email %></td>
+                <td class="cell-sub"><%= subscriber.name || '—' %></td>
+                <td class="cell-sub"><%= subscriber.source %></td>
+                <td>
+                  <span class="badge <%= subscriber.is_subscribed ? 'badge-success' : 'badge-neutral' %>">
+                    <%= subscriber.is_subscribed ? 'Subscribed' : 'Unsubscribed' %>
+                  </span>
+                </td>
+                <td class="cell-sub nowrap"><%= formatDate(subscriber.created_at, false) %></td>
+                <td class="text-right">
+                  <form class="inline-form" method="post" action="/admin/subscribers/<%= subscriber.id %>/delete"
+                        data-confirm="Remove <%= subscriber.email %> from the list?">
+                    <%- csrfField %>
+                    <button class="btn btn-ghost btn-sm" type="submit">Remove</button>
+                  </form>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+      <%- include('../../partials/pagination', { basePath: '/admin/subscribers' }) %>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

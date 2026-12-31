@@ -1,0 +1,62 @@
+<%- include('../../partials/header') %>
+
+<div class="card">
+  <div class="card-body tight">
+    <% if (!coupons.length) { %>
+      <div class="empty"><span class="empty-icon">&#127991;&#65039;</span><h3>No coupons yet</h3>
+        <a class="btn btn-primary" href="/admin/coupons/new" style="margin-top:0.6rem">+ New coupon</a></div>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Code</th><th>Discount</th><th>Minimum</th><th class="numeric">Used</th><th>Expires</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <% for (const coupon of coupons) {
+                 const expired = coupon.expires_at && new Date(coupon.expires_at) < new Date();
+                 const exhausted = coupon.usage_limit !== null && coupon.times_used >= coupon.usage_limit; %>
+              <tr>
+                <td>
+                  <a class="cell-strong" href="/admin/coupons/<%= coupon.id %>/edit"><code class="inline"><%= coupon.code %></code></a>
+                  <% if (coupon.description) { %><div class="cell-sub truncate"><%= coupon.description %></div><% } %>
+                </td>
+                <td>
+                  <% if (coupon.discount_type === 'percentage') { %>
+                    <%= coupon.discount_value %>% off
+                    <% if (coupon.max_discount_amount) { %>
+                      <div class="cell-sub">max <%= formatMoney(coupon.max_discount_amount) %></div>
+                    <% } %>
+                  <% } else { %>
+                    <%= formatMoney(coupon.discount_value) %> off
+                  <% } %>
+                </td>
+                <td class="cell-sub"><%= Number(coupon.min_order_amount) > 0 ? formatMoney(coupon.min_order_amount) : 'None' %></td>
+                <td class="numeric">
+                  <%= coupon.times_used %><%= coupon.usage_limit !== null ? ` / ${coupon.usage_limit}` : '' %>
+                  <div class="cell-sub"><%= coupon.orders_used %> order<%= coupon.orders_used === 1 ? '' : 's' %></div>
+                </td>
+                <td class="cell-sub nowrap"><%= coupon.expires_at ? formatDate(coupon.expires_at, false) : 'Never' %></td>
+                <td>
+                  <% if (!coupon.is_active) { %><span class="badge badge-neutral">Disabled</span>
+                  <% } else if (expired) { %><span class="badge badge-danger">Expired</span>
+                  <% } else if (exhausted) { %><span class="badge badge-warning">Limit reached</span>
+                  <% } else { %><span class="badge badge-success">Active</span><% } %>
+                </td>
+                <td class="text-right nowrap">
+                  <div class="btn-row" style="justify-content:flex-end">
+                    <a class="btn btn-secondary btn-sm" href="/admin/coupons/<%= coupon.id %>/edit">Edit</a>
+                    <form class="inline-form" method="post" action="/admin/coupons/<%= coupon.id %>/delete"
+                          data-confirm="Delete coupon &quot;<%= coupon.code %>&quot;?">
+                      <%- csrfField %>
+                      <button class="btn btn-ghost btn-sm" type="submit">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

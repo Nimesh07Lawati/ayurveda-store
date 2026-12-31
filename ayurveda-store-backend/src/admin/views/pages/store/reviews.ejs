@@ -1,0 +1,82 @@
+<%- include('../../partials/header') %>
+
+<form class="filters" method="get" action="/admin/reviews">
+  <div class="field">
+    <label for="status">Show</label>
+    <select id="status" name="status" data-autosubmit>
+      <option value="">All reviews</option>
+      <option value="pending"  <%= query.status === 'pending' ? 'selected' : '' %>>Awaiting moderation</option>
+      <option value="approved" <%= query.status === 'approved' ? 'selected' : '' %>>Approved</option>
+    </select>
+  </div>
+  <button class="btn btn-secondary" type="submit">Apply</button>
+</form>
+
+<div class="card">
+  <div class="card-body tight">
+    <% if (!reviews.length) { %>
+      <div class="empty"><span class="empty-icon">&#11088;</span><h3>No reviews here</h3></div>
+    <% } else { %>
+      <% for (const review of reviews) { %>
+        <div class="block-row">
+          <div class="block-meta">
+            <strong><%= '★'.repeat(review.rating) %><span style="color:var(--stone-300)"><%= '★'.repeat(5 - review.rating) %></span></strong>
+            <code><%= review.author_name %></code>
+            <p class="hint"><a href="/admin/products/<%= review.product_id %>/edit"><%= review.product_name %></a></p>
+            <p class="hint"><%= timeAgo(review.created_at) %></p>
+            <p class="hint">
+              <span class="badge <%= review.is_approved ? 'badge-success' : 'badge-warning' %>">
+                <%= review.is_approved ? 'Approved' : 'Pending' %>
+              </span>
+              <% if (review.is_verified_purchase) { %><span class="badge badge-info">Verified</span><% } %>
+            </p>
+          </div>
+          <div>
+            <% if (review.title) { %><h3><%= review.title %></h3><% } %>
+            <p><%= review.body %></p>
+
+            <% if (review.admin_reply) { %>
+              <div style="background:var(--stone-50);border-left:3px solid var(--amber-600);padding:0.6rem 0.8rem;border-radius:0 8px 8px 0;margin:0.6rem 0">
+                <p class="field-label">Your reply · <%= formatDate(review.admin_replied_at, false) %></p>
+                <p style="margin:0"><%= review.admin_reply %></p>
+              </div>
+            <% } %>
+
+            <form method="post" action="/admin/reviews/<%= review.id %>/reply" style="margin:0.7rem 0">
+              <%- csrfField %>
+              <div class="field">
+                <label>Reply publicly</label>
+                <textarea name="reply" rows="2" placeholder="Thanks for the feedback…"><%= review.admin_reply || '' %></textarea>
+              </div>
+              <button class="btn btn-secondary btn-sm" type="submit">
+                <%= review.admin_reply ? 'Update reply' : 'Post reply' %>
+              </button>
+            </form>
+
+            <div class="btn-row">
+              <% if (!review.is_approved) { %>
+                <form class="inline-form" method="post" action="/admin/reviews/<%= review.id %>/approve">
+                  <%- csrfField %>
+                  <button class="btn btn-primary btn-sm" type="submit">Approve</button>
+                </form>
+              <% } else { %>
+                <form class="inline-form" method="post" action="/admin/reviews/<%= review.id %>/reject">
+                  <%- csrfField %>
+                  <button class="btn btn-secondary btn-sm" type="submit">Hide</button>
+                </form>
+              <% } %>
+              <form class="inline-form" method="post" action="/admin/reviews/<%= review.id %>/delete"
+                    data-confirm="Delete this review permanently?">
+                <%- csrfField %>
+                <button class="btn btn-ghost btn-sm" type="submit">Delete</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      <% } %>
+      <%- include('../../partials/pagination', { basePath: '/admin/reviews' }) %>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

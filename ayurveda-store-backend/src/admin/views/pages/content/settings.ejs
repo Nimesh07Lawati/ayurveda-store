@@ -1,0 +1,78 @@
+<%- include('../../partials/header') %>
+
+<form method="post" action="/admin/settings" data-dirty-check>
+  <%- csrfField %>
+
+  <% for (const group of groups) { %>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 style="text-transform:capitalize"><%= group.name %></h2>
+          <% if (group.name === 'internal') { %>
+            <p class="muted">Never exposed by the public API.</p>
+          <% } %>
+        </div>
+      </div>
+      <div class="card-body tight">
+        <% for (const setting of group.settings) { %>
+          <div class="block-row">
+            <div class="block-meta">
+              <strong><%= setting.label %></strong>
+              <code><%= setting.key %></code>
+              <% if (setting.help_text) { %><p class="hint"><%= setting.help_text %></p><% } %>
+              <% if (!setting.is_public) { %><p class="hint"><span class="badge badge-warning">Private</span></p><% } %>
+            </div>
+            <div class="field">
+              <% const name = `setting_${setting.key}`; %>
+              <% if (setting.input_type === 'boolean') { %>
+                <div class="checkbox">
+                  <input type="checkbox" id="<%= name %>" name="<%= name %>" <%= setting.fieldValue ? 'checked' : '' %>>
+                  <label for="<%= name %>">Enabled</label>
+                </div>
+              <% } else if (setting.input_type === 'textarea') { %>
+                <textarea name="<%= name %>" rows="3"><%= setting.fieldValue %></textarea>
+              <% } else if (setting.input_type === 'json') { %>
+                <textarea name="<%= name %>" rows="5" class="code"><%= setting.fieldValue %></textarea>
+              <% } else if (setting.input_type === 'number') { %>
+                <input type="number" name="<%= name %>" value="<%= setting.fieldValue %>" step="any">
+              <% } else if (setting.input_type === 'email') { %>
+                <input type="email" name="<%= name %>" value="<%= setting.fieldValue %>">
+              <% } else if (setting.input_type === 'url') { %>
+                <input type="url" name="<%= name %>" value="<%= setting.fieldValue %>">
+              <% } else if (setting.input_type === 'image') { %>
+                <input type="text" name="<%= name %>" value="<%= setting.fieldValue %>" placeholder="/uploads/media/…">
+                <% if (setting.fieldValue) { %>
+                  <img src="<%= setting.fieldValue %>" alt="" loading="lazy"
+                       style="margin-top:0.5rem;max-height:70px;border-radius:8px;border:1px solid var(--stone-200)">
+                <% } %>
+              <% } else { %>
+                <input type="text" name="<%= name %>" value="<%= setting.fieldValue %>">
+              <% } %>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  <% } %>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Save settings</button>
+    <a class="btn btn-secondary" href="/admin/settings">Discard changes</a>
+  </div>
+</form>
+
+<div class="card">
+  <div class="card-header"><h2>Where these are used</h2></div>
+  <div class="card-body">
+    <p class="muted">
+      Public settings are served to the storefront at
+      <code class="inline">GET /api/v1/content/settings</code> and bundled into
+      <code class="inline">GET /api/v1/content/bootstrap</code>.
+      Commerce values (tax, shipping) are also read from your
+      <code class="inline">.env</code> at checkout — change them in both places,
+      or set <code class="inline">.env</code> as the source of truth.
+    </p>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

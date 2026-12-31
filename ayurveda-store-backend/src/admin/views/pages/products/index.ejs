@@ -1,0 +1,124 @@
+<%- include('../../partials/header') %>
+
+<form class="filters" method="get" action="/admin/products">
+  <div class="field grow">
+    <label for="search">Search</label>
+    <input type="search" id="search" name="search" value="<%= query.search || '' %>" placeholder="Name, description or SKU">
+  </div>
+  <div class="field">
+    <label for="category">Category</label>
+    <select id="category" name="category" data-autosubmit>
+      <option value="">All categories</option>
+      <% for (const category of categories) { %>
+        <option value="<%= category.slug %>" <%= query.category === category.slug ? 'selected' : '' %>><%= category.name %></option>
+      <% } %>
+    </select>
+  </div>
+  <div class="field">
+    <label for="status">Status</label>
+    <select id="status" name="status" data-autosubmit>
+      <option value="">All</option>
+      <option value="active"   <%= query.status === 'active' ? 'selected' : '' %>>Active</option>
+      <option value="inactive" <%= query.status === 'inactive' ? 'selected' : '' %>>Hidden</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="sort">Sort</label>
+    <select id="sort" name="sort" data-autosubmit>
+      <option value="newest"     <%= query.sort === 'newest' || !query.sort ? 'selected' : '' %>>Newest</option>
+      <option value="name_asc"   <%= query.sort === 'name_asc' ? 'selected' : '' %>>Name A-Z</option>
+      <option value="price_asc"  <%= query.sort === 'price_asc' ? 'selected' : '' %>>Price low-high</option>
+      <option value="price_desc" <%= query.sort === 'price_desc' ? 'selected' : '' %>>Price high-low</option>
+      <option value="popular"    <%= query.sort === 'popular' ? 'selected' : '' %>>Best selling</option>
+    </select>
+  </div>
+  <% if (query.lowStock) { %><input type="hidden" name="lowStock" value="true"><% } %>
+  <button class="btn btn-secondary" type="submit">Apply</button>
+  <a class="btn btn-ghost" href="/admin/products">Reset</a>
+</form>
+
+<div class="card">
+  <div class="card-body tight">
+    <% if (!products.length) { %>
+      <div class="empty">
+        <span class="empty-icon">&#128230;</span>
+        <h3>No products found</h3>
+        <p class="muted">Try clearing the filters, or add your first product.</p>
+        <a class="btn btn-primary" href="/admin/products/new" style="margin-top:0.6rem">+ New product</a>
+      </div>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th><th>Category</th><th class="numeric">Price</th>
+              <th class="numeric">Stock</th><th class="numeric">Rating</th><th>Status</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% for (const product of products) { %>
+              <tr>
+                <td>
+                  <div class="cell-media">
+                    <% if (product.imageUrl) { %>
+                      <img class="thumb" src="<%= product.imageUrl %>" alt="" loading="lazy">
+                    <% } else { %>
+                      <span class="thumb"></span>
+                    <% } %>
+                    <div style="min-width:0">
+                      <a class="cell-strong" href="/admin/products/<%= product.id %>/edit"><%= product.name %></a>
+                      <div class="cell-sub"><code class="inline"><%= product.sku %></code>
+                        <% if (product.isFeatured) { %> · <span class="badge badge-warning">Featured</span><% } %>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td class="cell-sub"><%= product.categoryName || '—' %></td>
+                <td class="numeric">
+                  <span class="cell-strong"><%= formatMoney(product.price) %></span>
+                  <% if (product.onSale) { %>
+                    <div class="cell-sub" style="text-decoration:line-through"><%= formatMoney(product.compareAtPrice) %></div>
+                  <% } %>
+                </td>
+                <td class="numeric">
+                  <% if (!product.trackInventory) { %>
+                    <span class="badge badge-neutral">Not tracked</span>
+                  <% } else { %>
+                    <span class="badge <%= product.stockQuantity === 0 ? 'badge-danger' : product.stockQuantity <= 5 ? 'badge-warning' : 'badge-success' %>">
+                      <%= product.stockQuantity %>
+                    </span>
+                  <% } %>
+                </td>
+                <td class="numeric">
+                  <% if (product.reviewCount > 0) { %>
+                    <%= Number(product.ratingAverage).toFixed(1) %> &#9733;
+                    <div class="cell-sub"><%= product.reviewCount %> review<%= product.reviewCount === 1 ? '' : 's' %></div>
+                  <% } else { %>
+                    <span class="cell-sub">—</span>
+                  <% } %>
+                </td>
+                <td>
+                  <span class="badge <%= product.isActive ? 'badge-success' : 'badge-neutral' %>">
+                    <%= product.isActive ? 'Active' : 'Hidden' %>
+                  </span>
+                </td>
+                <td class="text-right nowrap">
+                  <div class="btn-row" style="justify-content:flex-end">
+                    <a class="btn btn-secondary btn-sm" href="/admin/products/<%= product.id %>/edit">Edit</a>
+                    <form class="inline-form" method="post" action="/admin/products/<%= product.id %>/toggle">
+                      <%- csrfField %>
+                      <button class="btn btn-ghost btn-sm" type="submit"><%= product.isActive ? 'Hide' : 'Show' %></button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+      <%- include('../../partials/pagination', { basePath: '/admin/products' }) %>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

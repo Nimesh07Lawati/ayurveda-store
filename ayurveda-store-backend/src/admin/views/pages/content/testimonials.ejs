@@ -1,0 +1,99 @@
+<%- include('../../partials/header') %>
+
+<div class="card">
+  <div class="card-header"><h2>Customer quotes</h2></div>
+  <div class="card-body tight">
+    <% if (!testimonials.length) { %>
+      <div class="empty"><span class="empty-icon">&#10077;</span><h3>No testimonials yet</h3></div>
+    <% } else { %>
+      <% for (const testimonial of testimonials) { %>
+        <div class="block-row">
+          <div class="block-meta">
+            <strong><%= testimonial.author_name %></strong>
+            <code><%= '★'.repeat(testimonial.rating) %></code>
+            <p class="hint">Position <%= testimonial.sort_order %></p>
+          </div>
+          <div>
+            <form method="post" action="/admin/testimonials/<%= testimonial.id %>">
+              <%- csrfField %>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Name</label>
+                  <input type="text" name="authorName" value="<%= testimonial.author_name %>" required>
+                </div>
+                <div class="field">
+                  <label>Role / location</label>
+                  <input type="text" name="authorRole" value="<%= testimonial.author_role || '' %>">
+                </div>
+              </div>
+              <div class="field">
+                <label>Quote</label>
+                <textarea name="quote" rows="3" required><%= testimonial.quote %></textarea>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Rating</label>
+                  <select name="rating">
+                    <% for (let r = 5; r >= 1; r--) { %>
+                      <option value="<%= r %>" <%= testimonial.rating === r ? 'selected' : '' %>><%= r %> star<%= r === 1 ? '' : 's' %></option>
+                    <% } %>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Avatar URL</label>
+                  <input type="text" name="avatarUrl" value="<%= testimonial.avatar_url || '' %>">
+                </div>
+                <div class="field">
+                  <label>Order</label>
+                  <input type="number" name="sortOrder" value="<%= testimonial.sort_order %>">
+                </div>
+              </div>
+              <div class="checkbox">
+                <input type="checkbox" id="t-active-<%= testimonial.id %>" name="isActive" <%= testimonial.is_active ? 'checked' : '' %>>
+                <label for="t-active-<%= testimonial.id %>">Visible on the storefront</label>
+              </div>
+              <button class="btn btn-secondary btn-sm" type="submit">Save</button>
+            </form>
+            <form method="post" action="/admin/testimonials/<%= testimonial.id %>/delete"
+                  data-confirm="Delete this testimonial?" style="margin-top:0.4rem">
+              <%- csrfField %>
+              <button class="btn btn-ghost btn-sm" type="submit">Delete</button>
+            </form>
+          </div>
+        </div>
+      <% } %>
+    <% } %>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>Add a testimonial</h2></div>
+  <div class="card-body">
+    <form method="post" action="/admin/testimonials">
+      <%- csrfField %>
+      <div class="form-grid">
+        <div class="field">
+          <label for="new-author">Name</label>
+          <input type="text" id="new-author" name="authorName" required>
+        </div>
+        <div class="field">
+          <label for="new-role">Role / location</label>
+          <input type="text" id="new-role" name="authorRole" placeholder="Verified Customer">
+        </div>
+        <div class="field">
+          <label for="new-rating">Rating</label>
+          <select id="new-rating" name="rating">
+            <% for (let r = 5; r >= 1; r--) { %><option value="<%= r %>"><%= r %> stars</option><% } %>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="new-quote">Quote</label>
+        <textarea id="new-quote" name="quote" rows="3" required></textarea>
+      </div>
+      <button class="btn btn-primary" type="submit">Add testimonial</button>
+    </form>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>
